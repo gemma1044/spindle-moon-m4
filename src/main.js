@@ -230,7 +230,7 @@ screens.on('walk', () => {
 input.onLockChange((locked) => { if (!locked && mode === 'play' && !NOLOCK) pauseGame(); });
 window.addEventListener('blur', () => { if (mode === 'play' && !NOLOCK) pauseGame(); });
 window.addEventListener('keydown', (e) => {
-  if (e.code === 'Escape' && mode === 'play' && NOLOCK) pauseGame();
+  if (e.code === 'Escape' && mode === 'play' && (NOLOCK || !input.locked)) pauseGame();
   if (e.code === 'KeyP' && mode === 'play') { input.releaseLock(); pauseGame(); }
   if ((e.code === 'Enter' || e.code === 'KeyR') && mode === 'fail') retry();
 });
