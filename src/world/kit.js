@@ -1,5 +1,5 @@
-
-
+// ： UV Builder（ + ）
+//  Builder ：，
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
 import { mulberry32 } from '../core/util.js';
@@ -23,7 +23,7 @@ export function roundedBox(w, h, d, r = 0.02, seg = 2) {
   return g;
 }
 
-
+//  UV：；uAxis 
 export function projectUV(geo, tile = 1, uAxis = null) {
   const p = geo.attributes.position; const n = p.count;
   const uv = new Float32Array(n * 2);
@@ -46,10 +46,10 @@ export function projectUV(geo, tile = 1, uAxis = null) {
 }
 
 const _col = new THREE.Color();
-
+// （sRGB）→ ，
 export function hexToRgb(hex, k = 1) { _col.set(hex); return [_col.r * k, _col.g * k, _col.b * k]; }
 
-
+//  → （）
 export function tint(geo, color) {
   const n = geo.attributes.position.count; const arr = new Float32Array(n * 3);
   if (typeof color === 'string' || typeof color === 'number') { const [r, g, b] = hexToRgb(color); for (let i = 0; i < n; i++) { arr[i * 3] = r; arr[i * 3 + 1] = g; arr[i * 3 + 2] = b; } }
@@ -58,7 +58,7 @@ export function tint(geo, color) {
   return geo;
 }
 
-
+// （），
 export function mottle(geo, amount = 0.06, seed = 1) {
   const p = geo.attributes.position, c = geo.attributes.color; const rng = mulberry32(seed);
   const sx = 2 + rng() * 3, sy = 2 + rng() * 3, sz = 2 + rng() * 3, ph = rng() * 6;
@@ -70,8 +70,8 @@ export function mottle(geo, amount = 0.06, seed = 1) {
   return geo;
 }
 
-
-
+// ： NaN/Infinity （ExtrudeGeometry  NaN），
+// ， NaN 
 function sanitize(g) {
   const p = g.attributes.position.array, n = g.attributes.normal ? g.attributes.normal.array : null;
   const uv = g.attributes.uv ? g.attributes.uv.array : null;
@@ -107,7 +107,7 @@ function sanitize(g) {
 
 export class Builder {
   constructor(mats, seed = 1) { this.mats = mats; this.bins = new Map(); this.rng = mulberry32(seed); }
-  
+  // o: {pos, rot[3], scale, color, uv:'box'|'keep', grain:'x'|'y'|'z', mottle}
   add(geo, mat, o = {}) {
     let g = geo.index ? geo.toNonIndexed() : geo;
     if (g !== geo) geo.dispose();
@@ -132,7 +132,7 @@ export class Builder {
   sphere(mat, r, o = {}) { return this.add(new THREE.SphereGeometry(r, o.seg ?? 16, o.rings ?? Math.max(6, Math.round((o.seg ?? 16) * 0.6)), 0, Math.PI * 2, o.phi ?? 0, o.theta ?? Math.PI), mat, o); }
   torus(mat, R, r, o = {}) { return this.add(new THREE.TorusGeometry(R, r, o.tube ?? 8, o.seg ?? 24, o.arc ?? Math.PI * 2), mat, o); }
   lathe(mat, pts, o = {}) { return this.add(new THREE.LatheGeometry(pts.map((p) => new THREE.Vector2(p[0], p[1])), o.seg ?? 24), mat, o); }
-  
+  // （），shape  [[x,y],...]
   extrude(mat, shape, depth, o = {}) {
     let s;
     if (shape && typeof shape.getPoints === 'function') s = shape;            // THREE.Shape
@@ -143,20 +143,20 @@ export class Builder {
     g.translate(0, 0, -(depth - bev * 2) / 2);
     return this.add(g, mat, { uv: 'keep', ...o });
   }
-  
+  // （）
   rod(mat, a, b, r, o = {}) {
     _a.set(a[0], a[1], a[2]); _b.set(b[0], b[1], b[2]); const len = _a.distanceTo(_b); if (len < 1e-5) return this;
     _c.subVectors(_b, _a).normalize(); _q.setFromUnitVectors(X, _c); _e.setFromQuaternion(_q);
     const g = new THREE.CylinderGeometry(o.r2 ?? r, r, len, o.seg ?? 8, 1, false); g.rotateZ(-Math.PI / 2);
     return this.add(g, mat, { pos: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], rot: [_e.x, _e.y, _e.z], color: o.color, grain: o.grain });
   }
-  
+  // ： pts（[x,y,z]），axis 
   rivets(mat, pts, axis = [0, 0, 1], r = 0.012, color = 0xffffff) {
     _a.set(axis[0], axis[1], axis[2]).normalize(); _q.setFromUnitVectors(X, _a); _e.setFromQuaternion(_q);
     for (const p of pts) this.add(new THREE.SphereGeometry(r, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2), mat, { pos: p, rot: [_e.x, _e.y, _e.z], scale: [1, 1, 0.55], color });
     return this;
   }
-  
+  // ：a→b 
   stitches(mat, a, b, o = {}) {
     _a.set(a[0], a[1], a[2]); _b.set(b[0], b[1], b[2]); const len = _a.distanceTo(_b); const n = Math.max(1, Math.round(len / (o.pitch ?? 0.035)));
     _c.subVectors(_b, _a).normalize(); _q.setFromUnitVectors(X, _c); _e.setFromQuaternion(_q);
@@ -183,7 +183,7 @@ export class Builder {
   }
 }
 
-
+// （）
 export const C = {
   feltRed: 0x9c3b34, feltBlue: 0x35557a, feltMustard: 0xc59a3a, feltGreen: 0x4f6b4a, feltCream: 0xe6d9b8, feltGrey: 0x8b8a86, feltBlack: 0x2a2726,
   feltPink: 0xc98a8a, feltTeal: 0x3f7a78, feltPurple: 0x5d4a72,

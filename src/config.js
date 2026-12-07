@@ -1,23 +1,23 @@
-
+//  SPINDLE MOON — （：；+X ，+Y ，+Z ）
 
 export const CFG = {
-  gravity: 1.62,          
+  gravity: 1.62,          // 
   playerHeight: 1.7,
   playerRadius: 0.35,
   eyeHeight: 1.56,
   walkSpeed: 3.2,
   sprintSpeed: 5.2,
-  jumpSpeed: 3.0,         
+  jumpSpeed: 3.0,         // ： 2.8 m 
   airControl: 0.4,
   stepHeight: 0.42,
   magSize: 8,
   tetherLength: 30,
   tetherLengthMax: 50,
-  fallFailSpeed: 6.2,     
+  fallFailSpeed: 6.2,     //  → 
   failDropHeight: 9.0,
 };
 
-
+// ：，
 export const LAYER = { DEFAULT: 0, APRON: 1, AIRLOCK: 2, WORKSHOP: 3, TOWER: 4, SHAFT: 5, VIEW: 6 };
 
 export const LAYOUT = {
@@ -34,7 +34,7 @@ export const LAYOUT = {
   beacon: { x: 62.5, y: 7.0, z: 46 },
 };
 
-
+// （）
 export const ZONES = {
   apron:    { name: 'Landing Apron',  box: [-60, -5, -45,  0, 40, 45], reverb: 'outdoor' },
   airlock:  { name: 'Airlock',        box: [0, -1, -3.2,  6, 4.2, 3.2], reverb: 'airlock' },
@@ -45,7 +45,7 @@ export const ZONES = {
 };
 
 export function zoneAt(x, y, z) {
-  
+  // （）
   const a = LAYOUT.airlock;
   if (x >= a.x0 && x <= a.x1 + 0.3 && z >= a.z0 - 0.3 && z <= a.z1 + 0.3 && y <= a.h + 0.5) return 'airlock';
   for (const k of ['apron', 'workshop', 'tower', 'theater', 'rim']) {

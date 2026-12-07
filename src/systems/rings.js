@@ -1,4 +1,4 @@
-
+// ：（）
 import * as THREE from 'three';
 
 export class RingSystem {
@@ -17,7 +17,7 @@ export class RingSystem {
 
   update(dt, t) {
     for (const r of this.list) {
-      
+      // 
       r.swayV += (-r.sway * 14 - r.swayV * 1.2) * dt; r.sway += r.swayV * dt;
       if (r.prop) { r.prop.rotation.z = Math.sin(t * 0.7 + r.phase) * 0.02 + r.sway * 0.35; r.prop.rotation.x = Math.cos(t * 0.5 + r.phase) * 0.015 + r.sway * 0.2; }
     }

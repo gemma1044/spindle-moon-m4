@@ -1,11 +1,11 @@
-
-
+// ： = （， 25 ）； = ；
+// ；（）
 import * as THREE from 'three';
 import { LAYER } from '../config.js';
 import { clamp, damp } from '../core/util.js';
 
-const LEAK_TIME = 25;     
-const LIT = 5.5;          
+const LEAK_TIME = 25;     // 
+const LIT = 5.5;          // 
 
 const _v = new THREE.Vector3(), _n = new THREE.Vector3(), _out = [];
 
@@ -35,7 +35,7 @@ export class BladderSystem {
     this.ctx.onBladder?.(b, 'puncture');
   }
 
-  
+  // ：
   pull(b, dir, dt) {
     if (b.vent) return;
     b.pulled = 0.25;
@@ -49,7 +49,7 @@ export class BladderSystem {
   update(dt, t) {
     for (const b of this.list) {
       b.pulled = Math.max(0, b.pulled - dt);
-      
+      // 
       if (b.punctured && !b.sealed && b.vol > 0) {
         b.vol = Math.max(0, b.vol - dt / LEAK_TIME);
         if (Math.random() < dt * 5) this.audio?.play('hiss', { pos: b.pos, gain: 0.25 + b.vol * 0.3 });
@@ -57,20 +57,20 @@ export class BladderSystem {
       }
       const R = b.R * (0.35 + 0.65 * b.vol);
       if (b.vent) {
-        
+        // 
         b.pos.lerp(b.vent.pos, 1 - Math.exp(-8 * dt)); b.vel.set(0, 0, 0);
       } else if (b.socket) {
         b.pos.lerp(_v.copy(b.socket.pos), 1 - Math.exp(-6 * dt)); b.vel.multiplyScalar(Math.exp(-6 * dt));
       } else {
-        
+        // ：；
         const targetY = b.punctured ? -99 : b.floatY + Math.sin(t * 0.8 + b.bob) * 0.06;
         if (b.punctured) b.vel.y -= 1.62 * 0.55 * dt; else b.vel.y += (targetY - b.pos.y) * 3.5 * dt - b.vel.y * 2.4 * dt;
         if (!b.pulled) { const f = Math.exp(-(b.husk ? 4 : 1.1) * dt); b.vel.x *= f; b.vel.z *= f; }
         b.pos.addScaledVector(b.vel, dt);
-        
+        // 
         const g = this.world.groundBelow(b.pos.x, b.pos.z, b.pos.y + 0.2, 0.3, 0.05);
         if (g > -Infinity && b.pos.y < g + R) { b.pos.y = g + R; if (b.vel.y < 0) b.vel.y = 0; const f = Math.exp(-5 * dt); b.vel.x *= f; b.vel.z *= f; }
-        
+        //  / ：
         this.world.overlapSphere(b.pos, R * 0.8, (c) => c.solid && c.user?.kind !== 'bladder', _out);
         for (const c of _out) {
           if (c.type === 'cyl') { const dx = b.pos.x - c.cx, dz = b.pos.z - c.cz; const d = Math.hypot(dx, dz) || 1e-3; const pen = c.r + R * 0.8 - d; if (pen > 0 && b.pos.y - R * 0.8 < c.maxY && b.pos.y + R * 0.8 > c.minY) { b.pos.x += (dx / d) * pen; b.pos.z += (dz / d) * pen; } continue; }
@@ -82,12 +82,12 @@ export class BladderSystem {
           b.pos.x += (nx * c.c + nz * c.s) * pen; b.pos.z += (-nx * c.s + nz * c.c) * pen;
         }
         if (b.pos.y < -4) { b.pos.copy(b.home); b.vel.set(0, 0, 0); }
-        
+        // 
         if (!b.socket && !b.husk) for (const s of this.sockets) {
           if (s.bladder) continue;
           if (Math.hypot(b.pos.x - s.pos.x, b.pos.z - s.pos.z) < 0.55 && Math.abs(b.pos.y - s.pos.y) < 0.9) { b.socket = s; s.bladder = b; b.lit = true; this.audio?.play('lightUp', { pos: s.pos, gain: 0.9 }); this.ctx.onBladder?.(b, 'socket'); break; }
         }
-        
+        // 
         if (!b.vent) for (const v of this.vents) {
           if (v.bladder && v.bladder !== b) continue;
           if (b.pos.distanceTo(v.pos) < v.radius + 0.3) { b.vent = v; v.bladder = b; b.sealed = true; b.socket && (b.socket.bladder = null, b.socket = null); b.lit = false; this.audio?.play('plug', { pos: v.pos, gain: 1 }); this.ctx.onBladder?.(b, 'vent'); break; }

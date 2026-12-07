@@ -1,4 +1,7 @@
-
+/* ============================================================
+    SPINDLE MOON — 
+   ： ·  /  /  /  / 
+   ============================================================ */
 
 :root{
   --ink:        #0b0d12;
@@ -31,7 +34,7 @@ kbd{
   box-shadow:0 1px 0 rgba(255,255,255,.5) inset;
 }
 
-
+/* ----------  ---------- */
 #stage{ position:fixed; inset:0; }
 #view{ display:block; width:100%; height:100%; outline:none; }
 #vignette{
@@ -39,7 +42,12 @@ kbd{
   background:radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 58%, rgba(0,0,0,.34) 100%);
 }
 
+/* ============================================================
+   HUD
+   ============================================================ */
+#hud{ position:fixed; inset:0; pointer-events:none; }
 
+/*  */
 #reticle{ position:absolute; left:50%; top:50%; width:44px; height:44px; margin:-22px 0 0 -22px; }
 #reticle .r-dot{ position:absolute; left:50%; top:50%; width:4px; height:4px; margin:-2px 0 0 -2px; border-radius:50%; background:var(--paper); box-shadow:0 0 0 1px rgba(0,0,0,.6); }
 #reticle .r-ring{ position:absolute; inset:8px; border-radius:50%; border:1.5px solid rgba(239,226,196,.55); box-shadow:0 0 0 1px rgba(0,0,0,.35); transition:inset .18s ease, border-color .18s ease, opacity .18s; }
@@ -58,7 +66,7 @@ kbd{
 #reticle.on-target .r-dot{ background:var(--brass); }
 @keyframes spin{ to{ transform:rotate(360deg);} }
 
-
+/*  */
 .ticket{
   position:absolute; left:22px; top:20px; max-width:min(360px,42vw);
   display:flex; align-items:stretch; color:var(--ink);
@@ -84,7 +92,7 @@ kbd{
 .ticket.is-new{ animation:ticketin .6s cubic-bezier(.2,1.3,.4,1); }
 @keyframes ticketin{ 0%{ transform:translateY(-26px) rotate(-5deg); opacity:0 } 100%{ transform:rotate(-.6deg); opacity:1 } }
 
-
+/*  */
 .tinplate{
   position:absolute; right:22px; top:20px; min-width:210px; padding:10px 12px 9px;
   color:#20242a; border-radius:6px;
@@ -95,7 +103,7 @@ kbd{
   border:1px solid #3d4449; box-shadow:0 8px 16px var(--shadow), inset 0 0 0 2px rgba(255,255,255,.18);
   transform:rotate(.5deg);
 }
-.tinplate::before,.tinplate::after{ 
+.tinplate::before,.tinplate::after{ /*  */
   content:""; position:absolute; top:5px; width:6px; height:6px; border-radius:50%;
   background:radial-gradient(circle at 35% 30%,#f2f4f4,#5c656a); box-shadow:0 1px 0 rgba(0,0,0,.4);
 }
@@ -127,7 +135,7 @@ kbd{
 #reload-hint{ margin-top:6px; text-align:center; font:600 12px/1 var(--font-cn); letter-spacing:.2em; color:var(--felt-dk); animation:blink .7s steps(2) infinite; }
 @keyframes blink{ 50%{ opacity:.35 } }
 
-
+/*  */
 #prompt{
   position:absolute; left:50%; top:58%; transform:translateX(-50%);
   display:flex; align-items:center; gap:8px; padding:7px 14px 7px 10px;
@@ -137,7 +145,7 @@ kbd{
 }
 #prompt kbd{ background:linear-gradient(#f0c869,#b9821f); border-color:#5b3d0d; }
 
-
+/*  /  */
 #hint{
   position:absolute; left:50%; bottom:118px; transform:translateX(-50%); max-width:min(620px,78vw);
   padding:9px 16px; text-align:center;
@@ -151,7 +159,7 @@ kbd{
   text-shadow:0 2px 0 rgba(0,0,0,.85), 0 0 12px rgba(0,0,0,.8);
 }
 
-
+/*  */
 #keys{
   position:absolute; left:22px; bottom:20px; padding:10px 12px;
   background:rgba(14,17,23,.5); border:1px solid rgba(239,226,196,.18); border-radius:8px;
@@ -162,7 +170,7 @@ kbd{
 #keys .key-row span{ margin-left:5px; }
 #keys.faded{ opacity:0; }
 
-
+/*  */
 #event-bar{
   position:absolute; left:50%; top:18px; transform:translateX(-50%); width:min(460px,52vw);
   display:flex; align-items:center; gap:10px; padding:7px 14px;
@@ -174,7 +182,7 @@ kbd{
 .event-track .sw{ position:absolute; top:-3px; width:4px; height:14px; margin-left:-2px; border-radius:2px; background:var(--paper); opacity:.55; }
 .event-track .sw.is-ok{ background:var(--thread); opacity:1; box-shadow:0 0 6px var(--thread); }
 
-
+/*  / （，） */
 #flash{ position:absolute; inset:0; opacity:0; pointer-events:none; }
 #flash.hit{ animation:flashhit .22s ease-out; background:radial-gradient(ellipse at 50% 50%, rgba(255,255,255,0) 55%, rgba(217,164,65,.35) 100%); }
 #flash.fail{ animation:flashfail .5s ease-out; background:radial-gradient(ellipse at 50% 50%, rgba(177,74,60,.1) 30%, rgba(60,10,8,.75) 100%); }
@@ -185,7 +193,9 @@ kbd{
 #fade{ position:absolute; inset:0; background:#000; opacity:0; transition:opacity .45s ease; }
 #fade.is-on{ opacity:1; }
 
-
+/* ============================================================
+   （ /  /  /  / ）
+   ============================================================ */
 .screen{
   position:fixed; inset:0; display:none; align-items:center; justify-content:center;
   padding:24px; z-index:20;
@@ -195,7 +205,7 @@ kbd{
 .screen.is-on{ display:flex; animation:screenin .35s ease-out; }
 @keyframes screenin{ from{ opacity:0 } to{ opacity:1 } }
 
-
+/*  */
 .btn{
   appearance:none; cursor:pointer; padding:11px 22px; border-radius:6px;
   font:700 15px/1 var(--font-cn); letter-spacing:.22em; color:var(--paper);
@@ -212,7 +222,7 @@ kbd{
 }
 .btn-quiet{ opacity:.75; font-weight:400; }
 
-
+/* ----  ---- */
 .title-wrap{ text-align:center; max-width:760px; }
 .ticket-ornament{
   display:inline-flex; gap:10px; align-items:center; padding:5px 16px; margin-bottom:18px;
@@ -246,7 +256,7 @@ kbd{
 .howto ul{ margin:0; padding-left:1.2em; }
 .title-foot{ margin-top:26px; font:400 12.5px/1 var(--font-ui); letter-spacing:.2em; color:#8f866f; }
 
-
+/* ----  ---- */
 .panel{
   width:min(520px,92vw); padding:26px 28px 24px; text-align:center;
   background:
@@ -276,7 +286,7 @@ kbd{
 .ending-stats dd{ margin:0; font:700 15px/1.3 var(--font-en); color:#2a1b05; }
 .panel-ending .ticket-ornament{ margin-bottom:12px; box-shadow:none; }
 
-
+/* ----  ---- */
 .loading-box{ text-align:center; }
 .loading-moon{
   width:86px; height:86px; margin:0 auto 18px; border-radius:50%; position:relative;
@@ -291,14 +301,14 @@ kbd{
 .loading-bar i{ display:block; height:100%; width:0%; background:linear-gradient(90deg,#b9821f,#f0c869); transition:width .25s ease; }
 .loading-err{ margin-top:14px; max-width:520px; font:400 13px/1.5 var(--font-ui); color:#f0a79a; }
 
-
+/* ----  ---- */
 #resume-veil{
   position:fixed; inset:0; z-index:15; display:flex; align-items:center; justify-content:center;
   background:rgba(5,6,9,.55); cursor:pointer;
 }
 #resume-veil span{ padding:10px 20px; font:600 15px/1 var(--font-cn); letter-spacing:.25em; color:var(--paper); border:1px dashed rgba(239,226,196,.5); border-radius:4px; }
 
-
+/* ----  ---- */
 @media (max-width:760px){
   .ticket{ max-width:56vw; }
   .ticket-title{ font-size:15px; }

@@ -1,4 +1,4 @@
-
+//  C（）：（，）+ （，）+ 
 import * as THREE from 'three';
 import { LAYOUT, LAYER } from '../config.js';
 import { Builder, C, roundedBox } from './kit.js';
@@ -30,15 +30,15 @@ export function buildZoneTheater(ctx) {
   const P = (rr, th, y) => [cx + rr * Math.cos(th), y, cz + rr * Math.sin(th)];
   const inwardRy = (th) => Math.atan2(-Math.cos(th), -Math.sin(th));
 
-  
+  // ------------------------------------------------ 
   b.cyl(mats.wood, r + 0.2, r + 0.2, 0.14, { pos: [cx, -0.07, cz], seg: 64, color: C.woodMid, mottle: 0.08 });
   world.addCylinder(new THREE.Vector3(cx, -0.25, cz), r + 0.5, 0.25, { material: 'wood' });
-  
+  // （ + ）
   b.cyl(mats.felt, 4.6, 4.6, 0.02, { pos: [cx - 1.5, 0.012, cz], seg: 48, color: C.feltRed });
   b.torus(mats.felt, 4.5, 0.04, { pos: [cx - 1.5, 0.02, cz], rot: [Math.PI / 2, 0, 0], seg: 48, tube: 5, color: C.feltMustard });
   b.torus(mats.felt, 2.6, 0.035, { pos: [cx - 1.5, 0.02, cz], rot: [Math.PI / 2, 0, 0], seg: 40, tube: 5, color: C.feltCream });
 
-  
+  // ------------------------------------------------ ： /  / ；
   const SEG = 32, dth = TAU / SEG;
   const wallSeg = (i, y0, y1) => {
     const a0 = (i - 0.5) * dth, a1 = (i + 0.5) * dth; const rm = r + WT / 2;
@@ -57,10 +57,10 @@ export function buildZoneTheater(ctx) {
     b.box(mats.brass, 1.05, 3.6, 0.1, { pos: [48.75, 1.8, s * 2.22], r: 0.02 });
   }
   b.box(mats.brass, 1.05, 0.12, 4.5, { pos: [48.75, 3.62, 0], r: 0.02 });
-  
+  // （）
   b.torus(mats.wood, r + WT / 2, 0.06, { pos: [cx, wallH + 0.0, cz], rot: [Math.PI / 2, 0, 0], seg: 64, tube: 5, color: C.woodDark });
 
-  
+  // ------------------------------------------------ ：16 × 4 （ / ）， 3×2 
   const domeR = (r * r + (domeH - wallH) * (domeH - wallH)) / (2 * (domeH - wallH)); const domeCy = domeH - domeR; const thMax = Math.acos((wallH - domeCy) / domeR);
   const NS = 16, NB = 4, gap = 0.006;
   const breachB = new Builder(mats, 620);
@@ -73,7 +73,7 @@ export function buildZoneTheater(ctx) {
     tgt.add(new THREE.SphereGeometry(domeR, 4, 3, p0, p1 - p0, t0, t1 - t0), mats.paint, { pos: [cx, domeCy, cz], color: outCol[k][j % 2] });
     tgt.add(flip(new THREE.SphereGeometry(domeR - 0.14, 4, 3, p0, p1 - p0, t0, t1 - t0).toNonIndexed()), mats.felt, { pos: [cx, domeCy, cz], color: inCol[k][j % 2] });
   }
-  
+  // （ + ）
   const domePt = (phi, th, rr = domeR - 0.2) => [-rr * Math.cos(phi) * Math.sin(th), domeCy + rr * Math.cos(th), rr * Math.sin(phi) * Math.sin(th)];
   for (let j = 0; j < NS; j++) {
     const phi = (j - 0.5) * (TAU / NS);
@@ -93,7 +93,7 @@ export function buildZoneTheater(ctx) {
     }
   }
   b.sphere(mats.brass, 0.3, { pos: [cx, domeH - 0.25, cz], seg: 12, rings: 6 });
-  
+  // （：）
   const patchDefs = [[0.9, 0.72, ['PATCHED', '1971.3']], [2.1, 0.55, ['PATCHED', '1974.11']], [2.9, 0.8, ['LEAKS AGAIN', '1979.6']], [4.4, 0.6, ['PATCHED', '1983.1']], [5.5, 0.78, ['LAST PATCH', '1986.9']]];
   for (const [phi, th, lines] of patchDefs) {
     const p = domePt(phi, th, domeR - 0.19);
@@ -101,17 +101,17 @@ export function buildZoneTheater(ctx) {
     s.position.set(cx + p[0], p[1], cz + p[2]); s.lookAt(cx + p[0] * 0.3, 3, cz + p[2] * 0.3); s.rotateZ((rng() - 0.5) * 0.5); group.add(s);
   }
 
-  
+  // ------------------------------------------------ （）：
   const stageX0 = 69.0, stageH = 1.1;
   floorStage(b, mats, stageX0, cz - 6, cx + r - 0.2, cz + 6, stageH);
   solid(ctx, stageX0, 0, -6, 76.2, stageH, 6, 'wood');
   for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const z = s * (6.25 + i * 0.45); b.box(mats.wood, 1.6, stageH - (i + 1) * 0.3, 0.45, { pos: [70.2, (stageH - (i + 1) * 0.3) / 2, z], color: C.woodMid, r: 0.015 }); solid(ctx, 69.4, 0, Math.min(z - 0.225, z + 0.225), 71.0, stageH - (i + 1) * 0.3, Math.max(z - 0.225, z + 0.225), 'wood'); }
   b.box(mats.felt, 5.4, 0.02, 10.6, { pos: [72.3, stageH + 0.012, 0], color: C.feltGreen, r: 0.006 });
-  
+  // ： +  + 
   for (const s of [-1, 1]) { b.box(mats.wood, 0.34, 5.6, 0.34, { pos: [stageX0 + 0.2, 2.8, s * 5.7], color: C.woodDark, r: 0.03 }); world.addBox(new THREE.Vector3(stageX0 + 0.2, 2.8, s * 5.7), new THREE.Vector3(0.18, 2.8, 0.18), { material: 'wood' }); }
   b.box(mats.wood, 0.42, 0.42, 11.9, { pos: [stageX0 + 0.2, 5.6, 0], color: C.woodDark, r: 0.03 });
   b.rod(mats.brass, [stageX0 - 0.02, 5.3, -5.5], [stageX0 - 0.02, 5.3, 5.5], 0.03, { seg: 8 });
-  
+  // ：6 （ / ）
   for (let i = 0; i < 6; i++) {
     const cb = new Builder(mats, 640 + i); const w = 1.84;
     for (let f = 0; f < 5; f++) cb.box(mats.felt, 0.05, 4.35, w / 5 + 0.02, { pos: [(f % 2 ? 0.035 : -0.035), -2.175, -w / 2 + (f + 0.5) * (w / 5)], color: f % 2 ? 0x8f342e : C.feltRed, r: 0.02 });
@@ -120,12 +120,12 @@ export function buildZoneTheater(ctx) {
     const m = cb.build(); const zc = -4.6 + i * 1.84; m.position.set(stageX0 - 0.05, 5.3, zc); group.add(m);
     anchors.curtains.push({ mesh: m, zc, side: i < 3 ? -1 : 1, k: i < 3 ? 2 - i : i - 3 });
   }
-  
+  // ： +  + 
   b.box(mats.felt, 0.04, 6.0, 11.0, { pos: [75.5, stageH + 3.0, 0], color: C.feltBlack, r: 0.01 });
   b.cyl(mats.paper, 1.7, 1.7, 0.03, { pos: [75.3, stageH + 3.5, 0], rot: [0, 0, Math.PI / 2], seg: 40, color: 0xf3e3a8 });
   b.cyl(mats.paper, 1.45, 1.45, 0.035, { pos: [75.27, stageH + 3.75, 0.45], rot: [0, 0, Math.PI / 2], seg: 36, color: C.feltBlack });
   for (let i = 0; i < 9; i++) { const z = -4.6 + i * 1.15, y = stageH + 2.4 + ((i * 37) % 5) * 0.45; b.extrude(mats.paper, starShape(0.16 + (i % 3) * 0.05), 0.015, { pos: [74.9 - (i % 2) * 0.3, y, z], rot: [0, Math.PI / 2, 0], color: [0xf3e3a8, C.paperBlue, C.paperPink][i % 3], bevel: 0.002 }); b.rod(mats.thread, [74.9 - (i % 2) * 0.3, y + 0.1, z], [74.9 - (i % 2) * 0.3, stageH + 6.0, z], 0.004, { seg: 4, color: 0x2a2422 }); }
-  
+  // ： + （）
   const carousel = new THREE.Group(); carousel.position.set(72.4, stageH, 0); group.add(carousel);
   { const kb = new Builder(mats, 660); kb.cyl(mats.brass, 0.5, 0.62, 0.16, { pos: [0, 0.08, 0], seg: 20 }); kb.cyl(mats.brass, 0.07, 0.07, 1.5, { pos: [0, 0.8, 0], seg: 10 }); carousel.add(kb.build());
     const drum = new THREE.Group(); drum.position.y = 1.45; const db = new Builder(mats, 661); const glassC = mats.lampGlass.clone(); glassC.emissiveIntensity = 0.05;
@@ -134,7 +134,7 @@ export function buildZoneTheater(ctx) {
     db.cyl(mats.tin, 0.86, 0.86, 0.03, { pos: [0, 0.5, 0], seg: 28, color: C.tinDark }); db.cyl(mats.tin, 0.86, 0.86, 0.03, { pos: [0, -0.5, 0], seg: 28, color: C.tinDark });
     db.sphere(glassC, 0.2, { pos: [0, 0, 0], seg: 12, rings: 8 }); db.lathe(mats.tin, [[0, 0], [0.5, 0.1], [0.9, 0.42], [0.86, 0.44], [0.48, 0.13], [0, 0.04]], { pos: [0, 0.52, 0], seg: 28, color: C.paintNavy });
     drum.add(db.build()); carousel.add(drum); carousel.userData = { drum, glass: glassC, speed: 0 }; anchors.carousel = carousel; }
-  
+  // ：
   for (let i = 0; i < 7; i++) {
     const z = -4.5 + i * 1.5; const fb = new Builder(mats, 670 + i); const g = mats.lampGlass.clone(); g.emissiveIntensity = 0.04;
     fb.sphere(mats.tin, 0.13, { pos: [0.03, 0.05, 0], seg: 10, rings: 6, theta: Math.PI / 2, phi: 0, rot: [0, 0, 0], color: C.tinDark }); fb.sphere(g, 0.07, { pos: [-0.02, 0.07, 0], seg: 8, rings: 6 });
@@ -143,7 +143,7 @@ export function buildZoneTheater(ctx) {
   }
   ctx.lights.push({ pos: new THREE.Vector3(72.4, stageH + 1.45, 0), color: 0xffc98a, intensity: 9, distance: 9, layer: LAYER.TOWER, circuit: 'finale', circuitOn: false, glass: carousel.userData.glass, flicker: 0.1 });
 
-  
+  // ------------------------------------------------ ：（）
   const seatColors = [C.feltRed, C.feltMustard, C.feltTeal, C.feltBlue];
   for (let row = 0; row < 4; row++) {
     const R = 5.2 + row * 2.3;
@@ -152,7 +152,7 @@ export function buildZoneTheater(ctx) {
       const x = 70.2 - R * Math.cos(phi), z = R * Math.sin(phi);
       if (x < cx - r + 1.5) continue;
       if (LANTERN_PATH.some((p) => p.y < 3 && Math.hypot(p.x - x, p.z - z) < 1.5)) continue;
-      if (Math.abs(phi) < 0.09) continue; 
+      if (Math.abs(phi) < 0.09) continue; // 
       const a = Math.atan2(-(0 - z), 70.2 - x); const M = at(x, 0, z, a);
       b.box(mats.wood, 0.5, 0.06, 0.5, { matrix: M.clone().multiply(M4().makeTranslation(0, 0.42, 0)), color: C.woodMid, r: 0.012 });
       b.box(mats.felt, 0.42, 0.06, 0.42, { matrix: M.clone().multiply(M4().makeTranslation(0.02, 0.48, 0)), color: seatColors[row], r: 0.02 });
@@ -163,7 +163,7 @@ export function buildZoneTheater(ctx) {
     }
   }
 
-  
+  // ------------------------------------------------ （）
   const inside = LANTERN_PATH.slice(SPIRAL_N + 5, SPIRAL_N + 14);
   rails(b, mats, inside, { every: 0.6 });
   for (let i = 1; i < inside.length; i++) {
@@ -174,7 +174,7 @@ export function buildZoneTheater(ctx) {
     if (p.y > 1.6) b.rod(mats.wood, [p.x - nx * 0.55, 0.2, p.z - nz * 0.55], [p.x + nx * 0.5, p.y - 0.1, p.z + nz * 0.5], 0.035, { seg: 5, color: C.woodDark });
   }
 
-  
+  // ------------------------------------------------ ：（）+ 
   for (const [th, drop, col] of [[0.6, 3.6, C.paintNavy], [2.4, 4.4, C.paintTeal], [3.9, 3.9, C.paintNavy], [5.4, 4.8, C.paintTeal], [1.55, 5.6, C.paintNavy]]) {
     const p = P(6.5, th, domeH - 3.6); place(ctx, pendantLamp(ctx, { drop, r: 0.34, paint: true, shadeColor: col, layer: LAYER.SHAFT, intensity: 16, distance: 17, cold: true, color: 0xcfe2ff, circuit: 'theaterCold' }), p[0], p[1], p[2]);
   }
@@ -182,10 +182,10 @@ export function buildZoneTheater(ctx) {
     const th = (i + 0.5) * (TAU / 8) + 0.2; if (Math.abs(th - Math.PI) < 0.45) continue;
     const p = P(r - 0.08, th, 3.5); place(ctx, wallLamp(ctx, { layer: LAYER.TOWER, intensity: 7, distance: 9, paint: true, shadeColor: [C.paintMustard, C.paintRed][i % 2], circuit: i % 2 ? 'theaterA' : 'theaterB' }), p[0], p[1], p[2], inwardRy(th));
   }
-  
+  // （）
   const shafts = new THREE.Group(); group.add(shafts);
   const shaftMat = new THREE.MeshBasicMaterial({ color: 0xbfd8ff, transparent: true, opacity: 0.045, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
-  const sunTo = new THREE.Vector3(-0.62, 0.55, 0.42).normalize(); 
+  const sunTo = new THREE.Vector3(-0.62, 0.55, 0.42).normalize(); // 
   const prism = (corners, mat) => {
     const pos = []; const v = corners.map((c) => new THREE.Vector3(...c)); const w = v.map((c) => c.clone().addScaledVector(sunTo, -(c.y - 0.03) / sunTo.y));
     const quad = (a, b2, c, d) => { pos.push(a.x, a.y, a.z, b2.x, b2.y, b2.z, c.x, c.y, c.z, a.x, a.y, a.z, c.x, c.y, c.z, d.x, d.y, d.z); };
@@ -195,11 +195,11 @@ export function buildZoneTheater(ctx) {
   };
   for (const [x, z, w] of [[-6, -5, 0.25], [3, -8, 0.2], [-9, 4, 0.22], [7, 6, 0.2]]) shafts.add(prism([[cx + x - w, 9.5, cz + z], [cx + x + w, 9.5, cz + z], [cx + x + w, 9.7, cz + z], [cx + x - w, 9.7, cz + z]], shaftMat));
 
-  
+  // ------------------------------------------------ ：
   const breachPanels = breachB.build(); group.add(breachPanels);
   const breach = new THREE.Group(); breach.visible = false; group.add(breach);
   const bb = new Builder(mats, 680);
-  
+  // （）
   bb.box(mats.wood, 10.4, 0.14, 0.8, { pos: [cx, wallH + 0.21, cz + 13.05], color: C.woodMid, r: 0.02 });
   for (let i = 0; i < 9; i++) bb.box(mats.wood, 0.1, 0.1, 0.9, { pos: [cx - 4.8 + i * 1.2, wallH + 0.12, cz + 13.05], color: C.woodDark, r: 0.012 });
   for (const x of [-3.4, 0, 3.4]) { bb.rod(mats.wood, [cx + x, wallH + 0.3, cz + 12.8], [cx + x, wallH + 0.85, cz + 11.9], 0.045, { seg: 6, color: C.woodDark }); bb.rod(mats.brass, [cx + x, wallH + 0.85, cz + 11.9], [cx + x, wallH + 0.8, cz + 11.9], 0.03, { seg: 6 }); }
@@ -209,7 +209,7 @@ export function buildZoneTheater(ctx) {
     const rg = hangRing(ctx, 0.45, [C.feltRed, C.feltMustard, C.feltTeal][i]); place(ctx, rg, cx + x, wallH + 0.82, cz + 11.9, 0, { parent: breach, collide: false });
     anchors.rings.push({ id: 'th' + i, pos: new THREE.Vector3(cx + x, wallH + 0.82 - 0.45, cz + 11.9), prop: rg, breach: true });
   }
-  
+  // ：
   for (let i = 0; i < 14; i++) {
     const db = new Builder(mats, 690 + i); const w = 0.5 + rng() * 1.3, h = 0.4 + rng() * 1.0; const tin = i % 2;
     db.box(tin ? mats.paint : mats.felt, w, 0.03, h, { color: tin ? outCol[i % 4][i % 2] : inCol[i % 4][i % 2], r: 0.01, mottle: 0.06 });
@@ -218,14 +218,14 @@ export function buildZoneTheater(ctx) {
     m.userData.col = world.addBox(new THREE.Vector3(x, 0.06, z), new THREE.Vector3(w / 2, 0.06, h / 2), { rotY: m.rotation.y, material: 'tin' }); m.userData.col.enabled = false;
     anchors.debris.push(m);
   }
-  
+  // 
   const beamMat = new THREE.MeshBasicMaterial({ color: 0xfff0d0, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
   const beam = prism([[cx - 6, wallH + 0.4, cz + 12.6], [cx + 6, wallH + 0.4, cz + 12.6], [cx + 4, 12.4, cz + 10.2], [cx - 4, 12.4, cz + 10.2]], beamMat); breach.add(beam);
-  
+  // 
   const DUST = 160; const dust = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.022, 0), new THREE.MeshBasicMaterial({ color: 0xfff4dc, transparent: true, opacity: 0.85 }), DUST); dust.frustumCulled = false; breach.add(dust);
   const dustData = []; for (let i = 0; i < DUST; i++) dustData.push({ u: rng(), v: rng(), w: rng(), s: 0.5 + rng() * 1.3, p: rng() * 6.28, sp: 0.02 + rng() * 0.05 });
 
-  
+  // ------------------------------------------------ （）
   const R = LAYOUT.rim; const GY = 5.4; const ridge = r + WT + 0.05;
   {
     const nx = R.x1 - R.x0, nz = R.z1 - R.z0; const g = new THREE.PlaneGeometry(nx, nz, nx, nz); g.rotateX(-Math.PI / 2); g.translate((R.x0 + R.x1) / 2, 0, (R.z0 + R.z1) / 2);
@@ -241,7 +241,7 @@ export function buildZoneTheater(ctx) {
     for (let i = 0; i < idx.length; i += 3) { const a = idx[i], c = idx[i + 1], d2 = idx[i + 2]; if (inside[a] && inside[c] && inside[d2]) continue; keep.push(a, c, d2); }
     g.setIndex(keep); g.computeVertexNormals();
     b.add(g, mats.regolith, { color: 0xffffff, mottle: 0.05 });
-    
+    // ，
     b.add(new THREE.CylinderGeometry(ridge + 0.06, ridge + 0.06, 0.7, 64, 1, true), mats.paper, { pos: [cx, GY - 0.3, cz], color: C.paperGrey });
     for (let x = R.x0; x < R.x1; x += 1) {
       const zc = (xx) => { const dx = Math.abs(xx - cx); return dx < ridge ? Math.sqrt(ridge * ridge - dx * dx) : 0; };
@@ -249,7 +249,7 @@ export function buildZoneTheater(ctx) {
       world.addBox(new THREE.Vector3(x + 0.5, GY - 0.3, (z0 + R.z1) / 2), new THREE.Vector3(0.5, 0.3, (R.z1 - z0) / 2), { material: 'paper' });
     }
   }
-  
+  // ：（）+ 
   const edge = (x0, z0, x1, z1, hgt, tag) => world.addBox(new THREE.Vector3((x0 + x1) / 2, GY + hgt / 2 - 0.5, (z0 + z1) / 2), new THREE.Vector3(Math.abs(x1 - x0) / 2, hgt / 2 + 0.5, Math.abs(z1 - z0) / 2), { material: 'paper', tag, ray: false });
   for (const [xa, xb] of [[R.x0, cx - 2.2], [cx + 2.2, R.x1]]) {
     wall(b, mats, 'paper', xa, R.z0 - 0.12, xb, R.z0 - 0.12, GY - 0.6, GY + 1.25, { thick: 0.16, face: 0, color: C.paperGrey, sheet: 0.9 });
@@ -259,9 +259,9 @@ export function buildZoneTheater(ctx) {
   let seed = 500;
   for (let x = R.x0 + 3; x < R.x1; x += 7.5) cardboardFlat(b, mats, x, R.z1 + 1.2, 0, 9, 7.5, seed++);
   for (let z = R.z0 + 4; z < R.z1 + 4; z += 7.5) { cardboardFlat(b, mats, R.x0 - 1.2, z, Math.PI / 2, 9, 6.5, seed++); cardboardFlat(b, mats, R.x1 + 1.2, z, Math.PI / 2, 9, 6.5, seed++); }
-  
+  // ：
   for (let z = 15.6; z < 43; z += 0.46) { const k = 0.8 + rng() * 0.3; b.box(mats.wood, 2.3 + rng() * 0.15, 0.06, 0.4, { pos: [cx + (rng() - 0.5) * 0.1, GY + 0.05, z], rot: [0, (rng() - 0.5) * 0.04, 0], color: [0.66 * k, 0.49 * k, 0.32 * k], r: 0.012 }); }
-  
+  // （）
   const lanterns = [];
   for (let i = 0; i < 6; i++) for (const s of [-1, 1]) {
     const z = 17 + i * 5.2, x = cx + s * 2.1; const pb = new Builder(mats, 720 + i * 2 + (s > 0 ? 1 : 0)); const gl = mats.lampGlass.clone(); gl.emissiveIntensity = 0.03;
@@ -274,13 +274,13 @@ export function buildZoneTheater(ctx) {
   for (let i = 0; i < 12; i++) { const a = rng() * TAU, d = 6 + rng() * 20; const x = cx + Math.cos(a) * d, z = 34 + Math.sin(a) * d * 0.9; if (Math.abs(x - cx) < 2.6 || z < 16 || z > 58) continue; b.box(mats.wood, 0.04, 1.1 + rng() * 0.8, 0.04, { pos: [x, GY + 0.6, z], color: C.woodDark, r: 0.008 }); b.extrude(mats.paper, starShape(0.2 + rng() * 0.14), 0.015, { pos: [x, GY + 1.3 + rng() * 0.6, z], rot: [0, rng() * 3, (rng() - 0.5) * 0.4], color: [0xf3e3a8, C.paperBlue, C.paperPink][i % 3], bevel: 0.002 }); }
   for (const z of [18.5, 26, 34]) { const d = chalkDecal(ctx, 'BEACON →', { width: 1.6, w: 512, h: 128, size: 90 }); d.position.set(cx, GY + 0.1, z); d.rotation.y = -Math.PI / 2; group.add(d); }
 
-  
+  // ------------------------------------------------ 
   const B = LAYOUT.beacon; const bx = B.x, bz = B.z;
   b.cyl(mats.wood, 3.1, 3.2, 0.25, { pos: [bx, GY + 0.125, bz], seg: 8, color: C.woodMid, mottle: 0.08 });
   world.addCylinder(new THREE.Vector3(bx, GY + 0.125, bz), 3.15, 0.125, { material: 'wood' });
   b.torus(mats.brass, 0.84, 0.07, { pos: [bx, GY + 0.36, bz], rot: [Math.PI / 2, 0, 0], seg: 28, tube: 8 });
   for (let k = 0; k < 4; k++) { const a = k * (TAU / 4) + TAU / 8; b.rod(mats.brass, [bx + Math.cos(a) * 1.5, GY + 0.25, bz + Math.sin(a) * 1.5], [bx + Math.cos(a) * 0.84, GY + 0.36, bz + Math.sin(a) * 0.84], 0.04, { seg: 6 }); }
-  
+  //  +  + 
   const postH = 6.6;
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
     b.box(mats.wood, 0.2, postH, 0.2, { pos: [bx + sx * 2.6, GY + 0.25 + postH / 2, bz + sz * 2.6], color: C.woodDark, r: 0.025 });
@@ -294,7 +294,7 @@ export function buildZoneTheater(ctx) {
     for (let k = 0; k < 6; k++) { const t = (k + 0.5) / 6; const sag = Math.sin(t * Math.PI) * 0.7; b.extrude(mats.paper, starShape(0.13), 0.012, { pos: [A[0] + (Bp[0] - A[0]) * t, A[1] - sag, A[2] + (Bp[2] - A[2]) * t], rot: [0, -a - 0.78, 0], color: [0xf3e3a8, C.paperPink, C.paperBlue][k % 3], bevel: 0.002 }); }
     b.rod(mats.thread, A, [(A[0] + Bp[0]) / 2, A[1] - 0.75, (A[2] + Bp[2]) / 2], 0.006, { seg: 4, color: 0x2a2422 }); b.rod(mats.thread, [(A[0] + Bp[0]) / 2, A[1] - 0.75, (A[2] + Bp[2]) / 2], Bp, 0.006, { seg: 4, color: 0x2a2422 });
   }
-  
+  // （）+ 
   const beaconGlass = mats.lampGlass.clone(); beaconGlass.emissiveIntensity = 0.04;
   const dish = new THREE.Group(); dish.position.set(bx, topF + 1.5, bz); group.add(dish);
   { const db = new Builder(mats, 760);
@@ -313,11 +313,11 @@ export function buildZoneTheater(ctx) {
 
   group.add(b.build());
 
-  
+  // ------------------------------------------------ 
   const dm = new THREE.Matrix4(); const state = { breach: 0, breachT: 0, show: 0, showT: 0, curtain: 0, curtainT: 0 };
   const api = {
     group, anchors, state,
-    
+    // k: 0 = ；1 = 
     setBreach(k) { state.breachT = k; },
     setShow(k) { state.showT = k; }, setCurtain(k) { state.curtainT = k; },
     update(dt, t) {
@@ -325,13 +325,13 @@ export function buildZoneTheater(ctx) {
       const br = state.breach; breachPanels.visible = br < 0.03; breach.visible = br > 0.03; bridgeCol.enabled = br > 0.5;
       for (const m of anchors.debris) if (m.userData.col) m.userData.col.enabled = br > 0.5;
       beamMat.opacity = br * 0.075; shaftMat.opacity = 0.045 * (1 - br * 0.6);
-      
+      // ：
       for (const c of anchors.curtains) { const k = state.curtain; const zc = c.zc + (c.side * (4.55 + c.k * 0.16) - c.zc) * k; c.mesh.position.z = zc; c.mesh.scale.z = 1 - k * 0.72; }
-      
+      // 
       const cu = anchors.carousel.userData; cu.speed = damp(cu.speed, state.show * 1.6, 1.5, dt); cu.drum.rotation.y += cu.speed * dt;
       cu.glass.emissiveIntensity = 0.05 + state.show * 2.6;
       for (const g of anchors.footlights) g.emissiveIntensity = 0.04 + state.show * 2.0;
-      
+      // 
       if (br > 0.03) {
         for (let i = 0; i < DUST; i++) {
           const d = dustData[i]; const u = (d.u + t * d.sp) % 1; const v = d.v, w = d.w;
@@ -347,7 +347,7 @@ export function buildZoneTheater(ctx) {
   return api;
 }
 
-
+// ： + 
 function floorStage(b, mats, x0, z0, x1, z1, y) {
   b.box(mats.wood, x1 - x0, y, z1 - z0, { pos: [(x0 + x1) / 2, y / 2, (z0 + z1) / 2], color: C.woodMid, r: 0.02, mottle: 0.08 });
   for (let i = 0; i < 9; i++) b.box(mats.wood, 0.04, y + 0.02, z1 - z0 + 0.04, { pos: [x0 + 0.6 + i * 0.75, y / 2, (z0 + z1) / 2], color: C.woodDark, r: 0.01 });

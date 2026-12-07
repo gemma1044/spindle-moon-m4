@@ -1,4 +1,4 @@
-
+// （E）：
 import * as THREE from 'three';
 
 const _d = new THREE.Vector3();
@@ -19,7 +19,7 @@ export class Interact {
       const s = dot - dist * 0.08; if (s > bs) { bs = s; best = it; }
     }
     this.current = best;
-    
+    // ：
     for (const p of this.pickups) {
       if (p.taken) continue;
       if (p.pos.distanceTo(_d.copy(player.pos).setY(player.pos.y + 0.9)) < (p.reach ?? 1.25)) { p.taken = true; if (p.mesh) p.mesh.visible = false; this.onPickup?.(p); }

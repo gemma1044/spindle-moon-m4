@@ -1,8 +1,8 @@
-
-
-
-
-
+// Web Audio ：（ /  /  / ）
+//   · ：PannerNode HRTF，
+//   · ： felt / wood / tin / paper / rubber / brass 
+//   · ：（，）/  /  /  / 
+//   · ：（title / apron / workshop / tower / event / finale）
 const MATERIAL = {
   felt:   { body: 0.35, tone: 110, noise: 0.5, ring: 0.0 },
   wood:   { body: 0.6,  tone: 190, noise: 0.35, ring: 0.15 },
@@ -13,10 +13,10 @@ const MATERIAL = {
 };
 
 const NOTE = (n) => 440 * Math.pow(2, (n - 69) / 12);
-
+//  → 
 const ALIAS = { pinFire: 'shot', hit: 'impact', clank: 'cartStop', plateDown: 'plate', plateUp: 'plate', pop: 'bladderPuff', puff: 'bladderPuff', lightUp: 'glow', plug: 'latch', threadRelease: 'tetherMiss', unlock: 'latch', gateOpen: 'gateMove', airlockSeal: 'vacuum', secret: 'pickup', snap: 'fail' };
 
-
+// ： [, ] ，
 const THEMES = {
   title:    { bpm: 66, seq: [[0, 64], [1, 67], [2, 71], [3, 72], [4, 71], [5, 67], [6, 64], [8, 62], [9, 65], [10, 69], [11, 70], [12, 69], [13, 65], [14, 62], [16, 60], [17, 64], [18, 67], [19, 72], [20, 76], [21, 72], [22, 67], [24, 64]] },
   apron:    { bpm: 54, seq: [[0, 57], [2, 64], [4, 60], [6, 64], [8, 57], [10, 62], [12, 60], [14, 57], [16, 52], [18, 59], [20, 57], [22, 52]] },
@@ -50,7 +50,7 @@ export class AudioEngine {
     this._buildNoise(); this._buildReverbs();
     this._musicGain = ctx.createGain(); this._musicGain.gain.value = 0.0; this._musicGain.connect(this.sfx);
     this.setReverb(this.reverbKind);
-    if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) {  } }
+    if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) { /*  */ } }
     this.ready = true;
   }
 
@@ -104,7 +104,7 @@ export class AudioEngine {
     } else if (l.setPosition) { l.setPosition(pos.x, pos.y, pos.z); l.setOrientation(fwd.x, fwd.y, fwd.z, up.x, up.y, up.z); }
   }
 
-  
+  // ---- 
   _out(pos, gain, pan) {
     const ctx = this.ctx; const g = ctx.createGain(); g.gain.value = gain;
     let node = g;
@@ -133,19 +133,89 @@ export class AudioEngine {
     return o;
   }
 
-  
+  // ---- 
   play(name, o = {}) {
     if (!this.ready) return null;
     name = ALIAS[name] || name;
     const ctx = this.ctx; const t = ctx.currentTime + (o.delay || 0);
     const gain = o.gain ?? 1; const pitch = o.pitch ?? 1;
-    const vacuum = this.reverbKind === 'vacuum' && !o.throughAir;   
+    const vacuum = this.reverbKind === 'vacuum' && !o.throughAir;   // 
     const out = this._out(vacuum ? null : o.pos, gain * (vacuum ? 0.5 : 1));
-    const h = { stop() { try { out.disconnect(); } catch (e) {  } }, 9000);
+    const h = { stop() { try { out.disconnect(); } catch (e) { /* */ } } };
+    this.handles.add(h);
+    const N = (dur, f, q, amp, type, delay = 0) => this._noiseBurst(out, t + delay, dur, f * pitch, q, type, amp);
+    const T = (dur, f, type, amp, delay = 0, fe = null) => this._tone(out, t + delay, dur, f * pitch, type, amp, 0.003, fe ? fe * pitch : null);
+    switch (name) {
+      case 'shot': // ：+ 
+        N(0.07, 1800, 0.8, 0.9, 'bandpass'); N(0.16, 420, 0.7, 0.5, 'lowpass'); T(0.09, 300, 'triangle', 0.5, 0, 90); T(0.05, 2400, 'square', 0.08, 0.01);
+        break;
+      case 'shotThread': // ：—+ 
+        N(0.28, 2600, 2.5, 0.35, 'bandpass'); T(0.26, 900, 'sine', 0.14, 0, 1900); T(0.05, 150, 'triangle', 0.35, 0, 70);
+        break;
+      case 'empty': N(0.03, 3000, 3, 0.35, 'bandpass'); T(0.05, 1100, 'square', 0.07); break;
+      case 'mode': N(0.025, 2600, 4, 0.5, 'bandpass'); T(0.06, 700, 'square', 0.12, 0.02); T(0.05, 1250, 'triangle', 0.2, 0.05); break;
+      case 'reloadOut': N(0.05, 1400, 2, 0.5); T(0.07, 520, 'triangle', 0.2, 0, 300); break;
+      case 'reloadIn': N(0.04, 2200, 3, 0.5); T(0.06, 660, 'triangle', 0.25, 0, 880); break;
+      case 'reloadBolt': N(0.04, 1800, 3, 0.6); N(0.05, 900, 2, 0.6, 'bandpass', 0.07); T(0.08, 380, 'square', 0.12, 0.07); break;
+      case 'step': {
+        const m = MATERIAL[o.material] || MATERIAL.tin; const soft = o.material === 'felt' || o.material === 'rubber';
+        N(soft ? 0.09 : 0.06, 300 + m.tone * 1.6, 0.9, 0.22 * (soft ? 0.8 : 1), 'bandpass');
+        T(0.08, 62 + m.body * 40, 'sine', 0.3 * (0.5 + m.body * 0.5), 0, 40);
+        if (m.ring > 0.5) T(0.12, m.tone * 0.9, 'triangle', 0.035 * m.ring);
+        break;
+      }
+      case 'land': {
+        const m = MATERIAL[o.material] || MATERIAL.tin;
+        N(0.16, 240 + m.tone, 0.7, 0.5, 'lowpass'); T(0.2, 70, 'sine', 0.7, 0, 34); if (m.ring > 0.5) T(0.3, m.tone * 0.7, 'triangle', 0.06);
+        break;
+      }
+      case 'jump': N(0.1, 500, 0.8, 0.2, 'bandpass'); T(0.12, 120, 'sine', 0.2, 0, 190); break;
+      case 'airjump': N(0.14, 900, 1.2, 0.3, 'bandpass'); T(0.16, 220, 'triangle', 0.2, 0, 420); break;
+      case 'impact': { // 
+        const m = MATERIAL[o.material] || MATERIAL.tin;
+        if (o.material === 'brass') { T(0.5, 1900, 'sine', 0.4); T(0.35, 2870, 'sine', 0.2); N(0.03, 4000, 2, 0.5); }
+        else { N(0.05, 1500 + m.tone * 2, 1.2, 0.5 * (0.4 + m.noise)); T(0.07, 180 + m.tone * 0.4, 'triangle', 0.25 * (0.4 + m.body)); if (m.ring > 0.5) { T(0.25, m.tone * 1.3, 'sine', 0.09); T(0.18, m.tone * 2.1, 'sine', 0.05); } }
+        break;
+      }
+      case 'ricochet': T(0.3, 2600, 'sine', 0.16, 0, 1300); N(0.04, 5000, 3, 0.4); break;
+      case 'bell': { // ：
+        const f = (o.freq || 660) * pitch; const amp = o.amp ?? 1; const d = o.dur || 5.5;
+        for (const [r, a, dd] of [[1, 0.5, 1], [2.01, 0.28, 0.8], [2.76, 0.2, 0.6], [3.9, 0.12, 0.42], [5.4, 0.07, 0.3]]) T(d * dd, f * r, 'sine', a * amp, 0);
+        N(0.03, 5200, 2, 0.5 * amp);
+        break;
+      }
+      case 'bellTick': T(0.05, (o.freq || 660) * 2.01 * pitch, 'sine', 0.07 * (o.amp ?? 1)); break;
+      case 'cartMove': N(0.2, 700, 1.5, 0.25); T(0.18, 140, 'sawtooth', 0.06, 0, 110); N(0.05, 2400, 3, 0.2); break;
+      case 'cartStop': N(0.12, 900, 1.2, 0.6); T(0.25, 210, 'triangle', 0.3, 0, 150); T(0.4, 640, 'sine', 0.1); break;
+      case 'thud': N(0.14, 260, 0.8, 0.7, 'lowpass'); T(0.22, 82, 'sine', 0.8, 0, 46); break;
+      case 'plate': N(0.06, 1200, 2, 0.4); T(0.18, 150, 'triangle', 0.4, 0, 90); T(0.3, 540, 'sine', 0.08, 0.02); break;
+      case 'bladderPuff': N(0.5, 1200, 0.8, 0.4, 'bandpass'); T(0.4, 300, 'sine', 0.12, 0, 120); break;
+      case 'hiss': N(0.7, 5200, 1.2, 0.3, 'highpass'); break;
+      case 'glow': T(0.5, 520, 'sine', 0.2, 0, 780); T(0.6, 780, 'sine', 0.14, 0.08); T(0.7, 1040, 'sine', 0.1, 0.16); break;
+      case 'latch': N(0.05, 2000, 3, 0.5); T(0.1, 300, 'square', 0.12); T(0.14, 760, 'triangle', 0.18, 0.03); break;
+      case 'ratchet': N(0.03, 2800, 4, 0.35); T(0.04, 900, 'square', 0.06); break;
+      case 'gateMove': N(0.5, 260, 0.8, 0.3, 'lowpass'); T(0.5, 96, 'sawtooth', 0.07, 0, 110); break;
+      case 'tetherHit': T(0.12, 1320, 'sine', 0.22); N(0.04, 3600, 3, 0.3); break;
+      case 'tetherMiss': N(0.12, 1800, 1.5, 0.2); break;
+      case 'reel': N(0.07, 3200, 5, 0.2); break;
+      case 'threadBack': N(0.35, 2400, 2.5, 0.25, 'bandpass'); T(0.3, 700, 'sine', 0.1, 0, 1500); break;
+      case 'pickup': T(0.18, 880, 'triangle', 0.2); T(0.18, 1108, 'triangle', 0.2, 0.09); T(0.3, 1320, 'sine', 0.2, 0.18); break;
+      case 'checkpoint': T(0.4, 660, 'sine', 0.12); T(0.5, 990, 'sine', 0.1, 0.12); break;
+      case 'fail': T(0.5, 300, 'sawtooth', 0.14, 0, 70); N(0.4, 400, 0.8, 0.3, 'lowpass'); break;
+      case 'lever': N(0.08, 1500, 2, 0.5); T(0.2, 240, 'triangle', 0.3, 0, 150); T(0.25, 720, 'sine', 0.1, 0.05); break;
+      case 'boom': N(1.6, 120, 0.6, 1.0, 'lowpass'); T(1.4, 58, 'sine', 1.0, 0, 26); N(0.5, 1800, 0.7, 0.5, 'bandpass'); for (let i = 0; i < 7; i++) T(1.2 + Math.random(), 300 + Math.random() * 1400, 'sine', 0.07, 0.05 + i * 0.07); break;
+      case 'lanternHit': N(0.3, 600, 1, 0.8); T(0.9, 196, 'sine', 0.5); T(0.7, 293, 'sine', 0.3); T(0.5, 466, 'sine', 0.2); break;
+      case 'curtain': N(0.9, 900, 0.6, 0.3, 'bandpass'); break;
+      case 'tick': T(0.03, 1500, 'square', 0.05); break;
+      case 'whoosh': N(0.9, 500, 0.6, 0.6, 'bandpass'); break;
+      case 'vacuum': N(1.4, 300, 0.5, 0.6, 'lowpass'); T(1.2, 90, 'sine', 0.5, 0, 30); break;
+      default: T(0.1, 440, 'sine', 0.15);
+    }
+    setTimeout(() => { this.handles.delete(h); try { out.disconnect(); } catch (e) { /* */ } }, 9000);
     return h;
   }
 
-  
+  // ---- ： { setParam(name, value), setPos(v), stop() }
   loop(name, o = {}) {
     if (!this.ready) return { setParam() {}, setGain() {}, setPitch() {}, setPos() {}, stop() {} };
     const ctx = this.ctx; const out = this._out(o.pos, o.gain ?? 1);
@@ -153,7 +223,7 @@ export class AudioEngine {
     const osc = (type, f) => { const n = ctx.createOscillator(); n.type = type; n.frequency.value = f; n.start(); nodes.push(n); return n; };
     const noise = (type, f, q, amp) => { const s = ctx.createBufferSource(); s.buffer = this._noise; s.loop = true; const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = ctx.createGain(); g.gain.value = amp; s.connect(fl); fl.connect(g); g.connect(out); s.start(0, Math.random()); nodes.push(s); return { filter: fl, gain: g }; };
     switch (name) {
-      case 'bellHum': { 
+      case 'bellHum': { // ：
         const g = ctx.createGain(); g.gain.value = 0; g.connect(out);
         for (const [r, a] of [[1, 0.5], [2.01, 0.22], [2.76, 0.14]]) { const n = osc('sine', (o.freq || 660) * r); const gg = ctx.createGain(); gg.gain.value = a; n.connect(gg); gg.connect(g); }
         params.level = g.gain; break;
@@ -166,17 +236,47 @@ export class AudioEngine {
       case 'tick': { const n = osc('square', 1100); const g = ctx.createGain(); g.gain.value = 0; n.connect(g); g.connect(out); params.level = g.gain; break; }
       default: { const n = noise('bandpass', 800, 1, 0); params.level = n.gain; }
     }
-    
+    // ： AudioParam ；（ / ），
     const ramp = (p, v) => {
       if (!p || typeof p.setTargetAtTime !== 'function' || !Number.isFinite(v)) return;
-      try { p.setTargetAtTime(v, ctx.currentTime, 0.05); } catch (e) {  }
+      try { p.setTargetAtTime(v, ctx.currentTime, 0.05); } catch (e) { /*  */ }
     };
     const h = {
       setParam(k, v) { ramp(params[k], v); },
       setGain(v) { ramp(params.level, v); },
       setPitch(v) { ramp(params.freq, Math.max(40, v * 300)); },
-      setPos(v) {  },
-      stop: () => { for (const n of nodes) { try { n.stop(); } catch (e) {  } }, 4000);
+      setPos(v) { /* ； setPosNow */ },
+      stop: () => { for (const n of nodes) { try { n.stop(); } catch (e) { /* */ } } try { out.disconnect(); } catch (e) { /* */ } this.handles.delete(h); },
+    };
+    this.handles.add(h);
+    return h;
+  }
+
+  // ---- 
+  setMusic(theme) {
+    if (theme === this.music) return;
+    this.music = theme;
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    if (theme === 'none' || !THEMES[theme]) { this._musicGain.gain.setTargetAtTime(0, t, 0.6); return; }
+    this._musicGain.gain.setTargetAtTime(theme === 'event' ? 0.2 : 0.16, t, 0.5);
+    this._musicI = 0; this._musicT = t + 0.3;
+  }
+
+  _musicTick() {
+    if (!this.ctx || this.music === 'none') return;
+    const th = THEMES[this.music]; if (!th) return;
+    const beat = 60 / th.bpm; const t0 = this._musicT; const total = th.seq[th.seq.length - 1][0] + 4;
+    while (this._musicI < th.seq.length && t0 + th.seq[this._musicI][0] * beat < this.ctx.currentTime + 0.25) {
+      const [b, n] = th.seq[this._musicI]; const t = t0 + b * beat;
+      if (t > this.ctx.currentTime - 0.05) {
+        const f = NOTE(n);
+        const g = this.ctx.createGain(); g.gain.value = 1; g.connect(this._musicGain);
+        this._tone(g, t, 1.6, f, 'sine', 0.5, 0.002); this._tone(g, t, 0.9, f * 2.0, 'sine', 0.16, 0.002); this._tone(g, t, 0.4, f * 3.01, 'sine', 0.07, 0.002);
+        this._noiseBurst(g, t, 0.02, 4200, 2, 'bandpass', 0.12);
+        if (this.music === 'event') this._tone(g, t, 0.2, f / 2, 'triangle', 0.3, 0.002);
+        if (this.music === 'finale' && b % 4 === 0) this._tone(g, t, 2.2, f / 2, 'sine', 0.25, 0.01);
+        setTimeout(() => { try { g.disconnect(); } catch (e) { /* */ } }, 4000);
       }
       this._musicI++;
     }

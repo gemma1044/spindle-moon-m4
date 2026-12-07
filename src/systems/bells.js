@@ -1,8 +1,8 @@
-
+// ： → ，（ 14 ）；
 import * as THREE from 'three';
 import { damp, clamp } from '../core/util.js';
 
-const TAU = 3.4;      
+const TAU = 3.4;      // （）：14  ≈ 1.7%
 const SWING_HZ = 1.15;
 
 export class BellSystem {
@@ -24,7 +24,7 @@ export class BellSystem {
   hit(bell) {
     bell.amp = 1; bell.hits++; bell.t = 0;
     this.audio?.play('bell', { pos: bell.pos, gain: 1, pitch: bell.def.pitch ?? 1 });
-    
+    // （）
     const m = new THREE.Mesh(new THREE.SphereGeometry(0.012, 6, 4), new THREE.MeshStandardMaterial({ color: 0x1c1a18, roughness: 0.9 }));
     const a = Math.random() * 6.28, y = (Math.random() - 0.5) * 0.2;
     m.position.set(bell.pos.x + Math.cos(a) * bell.radius * 0.9, bell.pos.y - 0.16 + y, bell.pos.z + Math.sin(a) * bell.radius * 0.9);
@@ -34,7 +34,7 @@ export class BellSystem {
 
   get(id) { return this.byId[id]; }
   getRinging(id) { const b = this.byId[id]; return b ? b.amp : 0; }
-  
+  //  id （0..n）
   chargeRate(ids) { let s = 0; for (const id of ids) s += this.getRinging(id); return s; }
 
   update(dt, t) {
@@ -45,7 +45,7 @@ export class BellSystem {
         const a = b.amp * 0.42;
         b.pivot.rotation.x = b.rest.x + Math.sin(b.phase) * a;
         b.pivot.rotation.z = b.rest.z + Math.sin(b.phase * 0.5 + 1.1) * a * 0.22;
-        
+        // ：
         const k = Math.floor(b.phase / Math.PI);
         if (k !== b._lastK && b.amp > 0.06) { b._lastK = k; this.audio?.play('bellTick', { pos: b.pos, gain: clamp(b.amp, 0.1, 1) * 0.5, pitch: b.def.pitch ?? 1 }); }
       } else if (b.pivot.rotation.x !== b.rest.x) { b.pivot.rotation.x = damp(b.pivot.rotation.x, b.rest.x, 6, dt); b.pivot.rotation.z = damp(b.pivot.rotation.z, b.rest.z, 6, dt); }

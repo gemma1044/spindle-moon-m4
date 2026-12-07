@@ -1,5 +1,5 @@
-
-
+// ：/ ( Y ) + （2.5D ）
+// ：
 import * as THREE from 'three';
 
 const _v = new THREE.Vector3();
@@ -10,17 +10,17 @@ export class Collider {
     this.cx = 0; this.cy = 0; this.cz = 0;
     this.hx = 0; this.hy = 0; this.hz = 0;
     this.c = 1; this.s = 0;     // cos/sin(rotY)
-    this.yLow = 0; this.yHigh = 0; 
+    this.yLow = 0; this.yHigh = 0; // ramp  x=-hx / +hx 
     this.r = 0;                 // cyl
     this.minY = 0; this.maxY = 0;
     this.tag = ''; this.material = 'tin';
     this.enabled = true; this.solid = true; this.ray = true;
-    this.user = null;           
+    this.user = null;           // （…）
   }
-  
+  // （ Y  rotY， three.js  rotation.y ）
   lx(x, z) { return (x - this.cx) * this.c - (z - this.cz) * this.s; }
   lz(x, z) { return (x - this.cx) * this.s + (z - this.cz) * this.c; }
-  
+  // （ x ，）
   topAt(lx) {
     if (this.type === 'cyl') return this.cy + this.hy;
     if (this.type === 'ramp') { const t = Math.min(1, Math.max(0, (lx + this.hx) / (2 * this.hx))); return this.yLow + (this.yHigh - this.yLow) * t; }
@@ -54,7 +54,7 @@ export class World {
   addBox(center, half, opts = {}) {
     const c = new Collider('box'); c.hx = half.x; c.hy = half.y; c.hz = half.z; return this._add(c, center, opts);
   }
-  
+  // ： -x  yLow  +x  yHigh； center.y - half.y
   addRamp(center, half, opts = {}) {
     const c = new Collider('ramp'); c.hx = half.x; c.hy = half.y; c.hz = half.z;
     c.yLow = opts.yLow ?? center.y + half.y; c.yHigh = opts.yHigh ?? center.y - half.y;
@@ -67,7 +67,7 @@ export class World {
   setEnabled(c, on) { c.enabled = !!on; }
   clear() { this.colliders.length = 0; }
 
-  
+  // （ feetY + step）
   groundBelow(x, z, feetY, step, margin = 0.18) {
     let best = -Infinity, bc = null;
     const cols = this.colliders;
@@ -89,7 +89,7 @@ export class World {
     return best;
   }
 
-  
+  // （）
   _resolveHorizontal(pos, vel, radius, stepUp, height) {
     let hit = false;
     const cols = this.colliders;
@@ -114,12 +114,12 @@ export class World {
           let lnx, lnz;
           if (d > 1e-6) { lnx = dx / d; lnz = dz / d; pen = radius - d; }
           else {
-            
+            // ：
             const px = c.hx - Math.abs(lx), pz = c.hz - Math.abs(lz);
             if (px < pz) { lnx = Math.sign(lx) || 1; lnz = 0; pen = px + radius; }
             else { lnx = 0; lnz = Math.sign(lz) || 1; pen = pz + radius; }
           }
-          
+          //  → 
           nx = lnx * c.c + lnz * c.s; nz = -lnx * c.s + lnz * c.c;
         }
         pos.x += nx * pen; pos.z += nz * pen;
@@ -132,7 +132,7 @@ export class World {
     return hit;
   }
 
-  
+  // pos ， pos/vel
   moveCapsule(pos, vel, radius, height, dt, wasGrounded = false) {
     const res = this._res || (this._res = { pos, grounded: false, hitCeil: false, hitWall: false, groundMaterial: 'tin', ground: null });
     const dist = Math.hypot(vel.x, vel.y, vel.z) * dt;
@@ -145,7 +145,7 @@ export class World {
       if (this._resolveHorizontal(pos, vel, radius, stepUp, height)) res.hitWall = true;
       const prevY = pos.y;
       pos.y += vel.y * h;
-      
+      // 
       if (vel.y > 0) {
         const cols = this.colliders; let low = Infinity;
         for (let i = 0; i < cols.length; i++) {
@@ -157,7 +157,7 @@ export class World {
         }
         if (low < Infinity) { pos.y = low - height; vel.y = 0; res.hitCeil = true; }
       }
-      
+      // 
       const g = this.groundBelow(pos.x, pos.z, pos.y, wasGrounded || res.grounded ? 0.42 : 0.12);
       const snap = (wasGrounded || res.grounded) && vel.y <= 0 ? 0.32 : 0;
       if (vel.y <= 0 && g > -Infinity && pos.y <= g + snap) {
@@ -170,7 +170,7 @@ export class World {
     return res;
   }
 
-  
+  // （）dir 
   raycast(origin, dir, maxDist = 100, filter = null) {
     let bestT = maxDist, bestC = null, bnx = 0, bny = 1, bnz = 0;
     const cols = this.colliders;
@@ -178,7 +178,7 @@ export class World {
       const c = cols[i]; if (!c.enabled || !c.ray) continue;
       if (filter && !filter(c)) continue;
       if (c.type === 'cyl') {
-        
+        //  + 
         const ox = origin.x - c.cx, oz = origin.z - c.cz, oy = origin.y - c.cy;
         const a = dir.x * dir.x + dir.z * dir.z;
         let t = -1, nx = 0, ny = 0, nz = 0;
@@ -198,7 +198,7 @@ export class World {
         if (t >= 0 && t < bestT) { bestT = t; bestC = c; bnx = nx; bny = ny; bnz = nz; }
         continue;
       }
-      
+      //  / ：
       const ox = origin.x - c.cx, oy = origin.y - c.cy, oz = origin.z - c.cz;
       const lox = ox * c.c - oz * c.s, loz = ox * c.s + oz * c.c;
       const ldx = dir.x * c.c - dir.z * c.s, ldz = dir.x * c.s + dir.z * c.c;
@@ -218,11 +218,11 @@ export class World {
       let t = tmin; let nx = 0, ny = 0, nz = 0;
       if (axis === 0) nx = sign; else if (axis === 1) ny = sign; else if (axis === 2) nz = sign; else ny = 1;
       if (c.type === 'ramp') {
-        const yTop = c.yLow - c.cy; 
+        const yTop = c.yLow - c.cy; // 
         const slope = (c.yHigh - c.yLow) / (2 * c.hx);
         const above = (tt) => (oy + dir.y * tt) - (yTop + slope * (lox + ldx * tt));
         if (above(t) > 1e-4) {
-          
+          // ：
           const den = dir.y - slope * ldx;
           if (Math.abs(den) < 1e-9) continue;
           const tt = (yTop + slope * lox - oy) / den;
@@ -244,7 +244,7 @@ export class World {
     return h;
   }
 
-  
+  // （）
   overlapSphere(center, radius, filter = null, out = []) {
     out.length = 0;
     for (const c of this.colliders) {

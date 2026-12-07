@@ -1,37 +1,37 @@
-
-
+// ： +  +  +  + 
+// （ Y ），，//
 import * as THREE from 'three';
 import { Builder, C, roundedBox } from '../world/kit.js';
 import { damp, smoothstep, lerp, clamp } from '../core/util.js';
 
 const TAU = Math.PI * 2;
 
-
+// ：， -Z， +Y；side=+1 （ -X），-1 （ +X）
 function buildHand(mats, side, seed) {
   const g = new THREE.Group(); const px = -side; const back = C.feltTeal, cuff = C.feltRed, sleeve = C.feltBlue;
   const b = new Builder(mats, seed);
-  
+  // ： + 
   b.box(mats.felt, 0.03, 0.094, 0.1, { pos: [0, 0, -0.05], color: back, r: 0.012 });
   b.box(mats.rubber, 0.012, 0.084, 0.092, { pos: [px * 0.0155, 0, -0.05], color: C.rubber, r: 0.005 });
-  
+  // （）+ 
   for (const y of [-0.028, 0, 0.028]) b.box(mats.felt, 0.006, 0.012, 0.07, { pos: [-px * 0.0155, y, -0.052], color: 0x356d6b, r: 0.003 });
   b.stitches(mats.thread, [-px * 0.0165, 0.043, -0.094], [-px * 0.0165, 0.043, -0.008], { pitch: 0.013, r: 0.0022 });
   b.stitches(mats.thread, [-px * 0.0165, -0.043, -0.094], [-px * 0.0165, -0.043, -0.008], { pitch: 0.013, r: 0.0022 });
-  
+  // （）
   for (const y of [0.034, 0.012, -0.01, -0.032]) b.sphere(mats.felt, 0.0115, { pos: [-px * 0.004, y, -0.1], seg: 8, rings: 6, color: 0x356d6b });
-  
+  // ： +  +  + 
   b.cyl(mats.felt, 0.05, 0.046, 0.075, { pos: [0, 0, 0.034], rot: [Math.PI / 2, 0, 0], seg: 18, color: cuff });
   b.torus(mats.felt, 0.05, 0.008, { pos: [0, 0, -0.003], seg: 20, tube: 6, color: C.feltMustard });
   b.torus(mats.brass, 0.0495, 0.0075, { pos: [0, 0, 0.07], seg: 22, tube: 8 });
   for (let i = 0; i < 14; i++) { const a = (i / 14) * TAU; b.add(roundedBox(0.004, 0.004, 0.018, 0.0015, 1), mats.thread, { pos: [Math.cos(a) * 0.0515, Math.sin(a) * 0.0515, 0.036], rot: [0, 0, a], color: 0xf3e6c4 }); }
   b.cyl(mats.brass, 0.009, 0.009, 0.006, { pos: [-px * 0.05, 0.012, 0.036], rot: [0, 0, Math.PI / 2], seg: 10 });
-  
+  // ： + 
   b.cyl(mats.felt, 0.052, 0.068, 0.46, { pos: [0, 0, 0.3], rot: [Math.PI / 2, 0, 0], seg: 18, color: sleeve });
   for (const z of [0.17, 0.3, 0.43]) b.torus(mats.felt, 0.054 + (z - 0.07) * 0.034, 0.006, { pos: [0, 0, z], seg: 20, tube: 5, color: 0x2e4a68 });
   for (let k = 0; k < 8; k++) { const a = (k / 8) * TAU + 0.2; const rr = 0.055 + (0.25 - 0.07) * 0.034; b.stitches(mats.thread, [Math.cos(a) * rr, Math.sin(a) * rr, 0.09], [Math.cos(a) * (rr + 0.011), Math.sin(a) * (rr + 0.011), 0.43], { pitch: 0.03, r: 0.0022, color: 0xf3e6c4 }); }
   g.add(b.build());
 
-  
+  // ：
   const phalanx = (len, w) => { const fb = new Builder(mats, seed + 3); fb.box(mats.felt, w, w, len, { pos: [0, 0, -len / 2], color: back, r: w * 0.36 }); fb.box(mats.rubber, w * 0.5, w * 0.86, len * 0.82, { pos: [px * w * 0.36, 0, -len / 2], color: C.rubber, r: 0.002 }); fb.add(roundedBox(0.0035, 0.0035, len * 0.5, 0.0012, 1), mats.thread, { pos: [-px * w * 0.5, 0, -len / 2], color: 0xf3e6c4 }); return fb.build(); };
   const chain = (parent, lens, w, y) => {
     const joints = []; let p = parent;
@@ -42,7 +42,7 @@ function buildHand(mats, side, seed) {
     return joints;
   };
   const fingers = [chain(g, [0.036, 0.026, 0.022], 0.0215, 0.034), chain(g, [0.04, 0.028, 0.023], 0.022, 0.012), chain(g, [0.037, 0.026, 0.022], 0.0215, -0.01), chain(g, [0.03, 0.022, 0.02], 0.02, -0.032)];
-  
+  // ：，
   const thumb0 = new THREE.Group(); thumb0.position.set(px * 0.004, 0.04, -0.03); thumb0.rotation.x = 0.75; g.add(thumb0);
   const thumb = []; let tp = thumb0;
   [0.036, 0.028].forEach((L, i) => { const j = new THREE.Group(); if (i) j.position.set(0, 0, -0.036); j.add(phalanx(L, 0.023 - i * 0.002)); tp.add(j); thumb.push(j); tp = j; });
@@ -52,17 +52,17 @@ function buildHand(mats, side, seed) {
 
 const setCurl = (joints, a, side) => { for (let i = 0; i < joints.length; i++) joints[i].rotation.y = side * (a[i] ?? a[a.length - 1]); };
 
-
+// ：[px, py, pz, rx, ry, rz]
 const POSE = {
-  
+  // 
   right: [0.036, -0.094, 0.1, 0.18, -0.16, 0.0],
-  
+  // ：
   support: [-0.022, -0.05, -0.145, 0.32, -0.5, Math.PI / 2],
-  
+  // ：（）
   pinch: [-0.15, -0.035, -0.3, 0.25, -0.2, 0.95],
-  
+  // ：（）
   mag: [-0.012, -0.118, -0.085, 0.55, -0.3, 1.25],
-  
+  // ：
   low: [-0.1, -0.42, -0.02, 0.9, -0.3, 1.3],
 };
 const CURL = { grip: [1.25, 1.2, 0.7], support: [0.95, 0.9, 0.55], pinch: [0.55, 0.7, 0.45], mag: [0.8, 0.8, 0.5] };
@@ -77,13 +77,13 @@ export class Hands {
     this._apply(0, 0);
   }
 
-  
+  // s: { modeK(0/1), reloadU(-1  0..1), pull(0..1), pullPhase, kick }
   update(dt, t, s) {
     const mk = s.modeK || 0; const u = s.reloadU ?? -1;
-    
+    // ---- 
     let p = POSE.support.map((v, i) => lerp(v, POSE.pinch[i], mk)); let c = CURL.support.map((v, i) => lerp(v, CURL.pinch[i], mk));
     if (u >= 0) {
-      
+      // ： →  →  →  → 
       const toMag = smoothstep(0.0, 0.16, u) * (1 - smoothstep(0.8, 0.92, u));
       const toLow = smoothstep(0.3, 0.45, u) * (1 - smoothstep(0.56, 0.72, u));
       p = p.map((v, i) => lerp(lerp(v, POSE.mag[i], toMag), POSE.low[i], toLow)); c = c.map((v, i) => lerp(v, CURL.mag[i], toMag));
@@ -100,7 +100,7 @@ export class Hands {
     for (let i = 0; i < 3; i++) this.lc[i] = damp(this.lc[i], c[i], rate, dt);
     this.left.position.set(this.lp[0], this.lp[1] + Math.sin(t * 1.7 + 1) * 0.0012, this.lp[2]);
     this.left.rotation.set(this.lp[3], this.lp[4], this.lp[5]);
-    
+    // ---- ：，
     this.squeeze = damp(this.squeeze, s.kick ? 1 : 0, s.kick ? 40 : 10, dt);
     this._apply(this.squeeze, pull);
   }

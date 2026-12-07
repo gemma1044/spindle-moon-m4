@@ -1,4 +1,4 @@
-
+// ： / 
 import * as THREE from 'three';
 import { clamp } from '../core/util.js';
 
@@ -16,19 +16,19 @@ export class Fx {
     const geo = new THREE.ConeGeometry(0.008, 0.11, 5); geo.rotateX(-Math.PI / 2);
     this.needleGeo = geo; this.needleMat = new THREE.MeshStandardMaterial({ color: 0xd9a84e, metalness: 1, roughness: 0.3, emissive: 0xffc46a, emissiveIntensity: 0.6 });
     this.stuckMat = new THREE.MeshStandardMaterial({ color: 0xb98a3c, metalness: 1, roughness: 0.42 });
-    
+    // （InstancedMesh ）
     this.pMesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.5, 0), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), MAXP);
     this.pMesh.frustumCulled = false; this.pMesh.count = 0; ctx.scene.add(this.pMesh);
     this.parts = []; this._m = new THREE.Matrix4(); this._c = new THREE.Color();
   }
 
-  
+  // 
   shoot(origin, dir, muzzle) {
     const hit = this.world.raycast(origin, dir, 90);
     const end = hit ? hit.point.clone() : origin.clone().addScaledVector(dir, 90);
     const dist = end.distanceTo(muzzle);
     const m = new THREE.Mesh(this.needleGeo, this.needleMat); m.position.copy(muzzle); m.lookAt(end); this.ctx.scene.add(m);
-    
+    // 
     const trail = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.001, 1, 4), new THREE.MeshBasicMaterial({ color: 0xffe6a8, transparent: true, opacity: 0.7, toneMapped: false }));
     trail.geometry.rotateX(Math.PI / 2); trail.geometry.translate(0, 0, 0.5); m.add(trail);
     this.shots.push({ m, trail, from: muzzle.clone(), end, t: 0, dur: Math.max(0.03, dist / 110), hit, dir: dir.clone() });
@@ -47,12 +47,12 @@ export class Fx {
     const hit = s.hit; const u = hit.collider.user; const mat = hit.collider.material || 'tin';
     const cfg = SPARK[mat] || SPARK.tin;
     this.burst(hit.point, cfg.n, cfg.color, hit.normal, cfg.speed, cfg.life, cfg.size, mat === 'felt' || mat === 'paper' ? 0.6 : 4);
-    
+    // （）
     const fl = new THREE.Mesh(new THREE.CircleGeometry(0.07, 10), new THREE.MeshBasicMaterial({ color: 0xfff0c0, transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }));
     fl.position.copy(hit.point).addScaledVector(hit.normal, 0.012); fl.lookAt(hit.point.clone().add(hit.normal)); this.ctx.scene.add(fl); this.flashes.push({ m: fl, t: 0 });
     this.audio?.play('hit', { pos: hit.point, gain: 0.9, material: mat });
     if (u?.onPin) { u.onPin(hit.point, s.dir); return; }
-    
+    // 
     const pin = new THREE.Mesh(this.needleGeo, this.stuckMat); pin.position.copy(hit.point).addScaledVector(s.dir, -0.04); pin.lookAt(hit.point.clone().add(s.dir)); this.ctx.scene.add(pin);
     this.pins.push(pin); if (this.pins.length > 60) { const o = this.pins.shift(); o.removeFromParent(); }
   }

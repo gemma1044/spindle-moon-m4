@@ -1,5 +1,5 @@
-
-
+// ：…
+//  Group；userData.cols ，userData.lights 
 import * as THREE from 'three';
 import { Builder, C, roundedBox, hexToRgb } from './kit.js';
 import { mulberry32, rand } from '../core/util.js';
@@ -9,8 +9,8 @@ const M4 = () => new THREE.Matrix4();
 export function at(x, y, z, ry = 0) { return M4().makeRotationY(ry).setPosition(x, y, z); }
 const sub = (m, x = 0, y = 0, z = 0) => M4().makeTranslation(x, y, z).premultiply(m);
 
-
-
+// ---------------------------------------------------------------- 
+// kind: 'tin' | 'paint' | 'wood' | 'paper' | 'felt'a/b  XZ face: / +1 / -1 / 0 
 export function wall(b, mats, kind, ax, az, bx, bz, y0, y1, o = {}) {
   const dx = bx - ax, dz = bz - az; const L = Math.hypot(dx, dz); if (L < 0.01) return;
   const ang = Math.atan2(-dz, dx); const H = y1 - y0; const T = o.thick ?? 0.16;
@@ -24,7 +24,7 @@ export function wall(b, mats, kind, ax, az, bx, bz, y0, y1, o = {}) {
     const panel = o.panel ?? 1.6; const n = Math.max(1, Math.round(L / panel)); const pw = L / n;
     for (const f of faces) {
       const z = f * (T / 2);
-      
+      //  + 
       for (let i = 0; i <= n; i++) {
         const x = -L / 2 + i * pw;
         b.add(new THREE.CylinderGeometry(0.02, 0.02, H, 6, 1, false, 0, Math.PI), mats.tin, { matrix: sub(M, x, 0, z), rot: [0, f > 0 ? 0 : Math.PI, 0], color: o.seamColor ?? 0xcfd3d6 });
@@ -32,7 +32,7 @@ export function wall(b, mats, kind, ax, az, bx, bz, y0, y1, o = {}) {
         for (let k = 0; k <= cnt; k++) pts.push([x + 0.05, -H / 2 + 0.1 + k * ((H - 0.2) / cnt), z + f * 0.002]);
         for (const p of pts) b.add(new THREE.SphereGeometry(0.013, 6, 3, 0, Math.PI * 2, 0, Math.PI / 2), mats.tin, { matrix: sub(M, p[0], p[1], p[2]), rot: [f > 0 ? Math.PI / 2 : -Math.PI / 2, 0, 0], color: 0xe8ebee });
       }
-      
+      // 
       for (const y of [-H / 2 + 0.02, H / 2 - 0.02]) b.add(new THREE.CylinderGeometry(0.024, 0.024, L, 6), mats.tin, { matrix: sub(M, 0, y, z), rot: [0, 0, Math.PI / 2], color: o.seamColor ?? 0xcfd3d6 });
     }
   } else if (kind === 'wood') {
@@ -51,13 +51,13 @@ export function wall(b, mats, kind, ax, az, bx, bz, y0, y1, o = {}) {
     }
   } else if (kind === 'paper') {
     b.add(roundedBox(L, H, T, 0.01, 1), mats.paper, { matrix: M, color, mottle: 0.07 });
-    
+    // ：/
     for (const y of [-H / 2, H / 2]) b.add(roundedBox(L + 0.004, 0.03, T + 0.004, 0.004, 1), mats.corr, { matrix: sub(M, 0, y, 0) });
     const sheet = o.sheet ?? 1.3; const n = Math.max(1, Math.round(H / sheet)); const sh = H / n;
     for (const f of faces) {
       const z = f * (T / 2 + 0.004);
       for (let i = 1; i < n; i++) b.add(roundedBox(L, 0.05, 0.008, 0.003, 1), mats.paper, { matrix: sub(M, 0, -H / 2 + i * sh, z), color: C.paperGrey });
-      
+      // 
       const cnt = Math.max(1, Math.round(L / 2.2));
       for (let k = 0; k < cnt; k++) {
         const x = -L / 2 + (k + 0.3 + rng() * 0.4) * (L / cnt), y = -H / 2 + (rng() * n) * sh;
@@ -72,13 +72,13 @@ export function wall(b, mats, kind, ax, az, bx, bz, y0, y1, o = {}) {
       const nx = Math.max(1, Math.round(L / pitch)), ny = Math.max(1, Math.round(H / pitch));
       for (let i = 1; i < nx; i++) { const x = -L / 2 + i * (L / nx); b.stitches(mats.thread, [0, 0, 0], [0, H - 0.1, 0], { pitch: 0.07, r: 0.005 }); const g = b.bins.get(mats.thread).pop(); g.applyMatrix4(sub(M, x, -H / 2 + 0.05, z)); b.bins.get(mats.thread).push(g); }
       for (let j = 1; j < ny; j++) { const y = -H / 2 + j * (H / ny); b.stitches(mats.thread, [0, 0, 0], [L - 0.1, 0, 0], { pitch: 0.07, r: 0.005 }); const g = b.bins.get(mats.thread).pop(); g.applyMatrix4(sub(M, -L / 2 + 0.05, y, z)); b.bins.get(mats.thread).push(g); }
-      
+      // 
       b.add(roundedBox(L, 0.07, 0.03, 0.012, 1), mats.felt, { matrix: sub(M, 0, H / 2 - 0.035, z), color: o.bind ?? C.feltBlack });
     }
   }
 }
 
-
+// ： + ；kind: 'wood' | 'tin' | 'paper'
 export function floor(b, mats, kind, x0, z0, x1, z1, y, o = {}) {
   const T = o.thick ?? 0.12; const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; const W = x1 - x0, D = z1 - z0;
   if (kind === 'wood') {
@@ -104,13 +104,13 @@ export function floor(b, mats, kind, x0, z0, x1, z1, y, o = {}) {
   }
 }
 
-
+// ---------------------------------------------------------------- 
 function shadeGeo(r, h, th = 0.008) {
   const pts = [[0.035, 0], [r * 0.55, -h * 0.35], [r, -h], [r - th, -h], [r * 0.55 - th, -h * 0.35 + th * 0.4], [0.035 - th, -th]];
   return new THREE.LatheGeometry(pts.map((p) => new THREE.Vector2(p[0], p[1])), 20);
 }
 
-
+// ： +  +  +  + 
 export function pendantLamp(ctx, o = {}) {
   const { mats } = ctx; const b = new Builder(mats, 11);
   const drop = o.drop ?? 1.2, r = o.r ?? 0.26;
@@ -128,7 +128,7 @@ export function pendantLamp(ctx, o = {}) {
   return g;
 }
 
-
+// ： +  +  +  +  +Z （ -Z ）
 export function wallLamp(ctx, o = {}) {
   const { mats } = ctx; const b = new Builder(mats, 12); const r = o.r ?? 0.16;
   b.box(mats.brass, 0.12, 0.2, 0.02, { pos: [0, 0, 0.01], r: 0.008 });
@@ -144,7 +144,7 @@ export function wallLamp(ctx, o = {}) {
   return g;
 }
 
-
+// ---------------------------------------------------------------- 
 export function spool(ctx, o = {}) {
   const { mats } = ctx; const b = new Builder(mats, 21); const r = o.r ?? 0.09, h = o.h ?? 0.16;
   b.cyl(mats.wood, r, r, 0.016, { pos: [0, h / 2 - 0.008, 0], seg: 18, color: C.woodLight });
@@ -163,7 +163,7 @@ export function spoolRack(ctx, o = {}) {
     b.box(mats.wood, W, 0.035, D, { pos: [0, y - 0.1, 0], grain: 'x', color: C.woodDark, r: 0.008 });
     const n = Math.floor(W / 0.26);
     for (let i = 0; i < n; i++) {
-      if (rng() < 0.14) continue; 
+      if (rng() < 0.14) continue; // ：
       const rr = 0.085 + rng() * 0.03, hh = 0.14 + rng() * 0.05;
       const x = -W / 2 + 0.16 + i * ((W - 0.32) / (n - 1));
       b.cyl(mats.wood, rr, rr, 0.014, { pos: [x, y - 0.075, 0], seg: 14, color: C.woodLight });
@@ -179,13 +179,13 @@ export function spoolRack(ctx, o = {}) {
 export function feltRolls(ctx, o = {}) {
   const { mats } = ctx; const b = new Builder(mats, 23); const n = o.n ?? 5; const cols = [C.feltRed, C.feltBlue, C.feltMustard, C.feltGreen, C.feltCream, C.feltPurple, C.feltTeal];
   const L = o.len ?? 1.7;
-  
+  // 
   for (const z of [-L / 2 + 0.2, L / 2 - 0.2]) { b.box(mats.wood, 0.08, 0.5, 0.08, { pos: [-0.5, 0.25, z], grain: 'y', color: C.woodDark }); b.box(mats.wood, 0.08, 0.5, 0.08, { pos: [0.5, 0.25, z], grain: 'y', color: C.woodDark }); b.box(mats.wood, 1.2, 0.06, 0.1, { pos: [0, 0.5, z], grain: 'x', color: C.woodMid }); }
   for (let i = 0; i < n; i++) {
     const x = -0.45 + (i % 3) * 0.45, y = 0.53 + 0.22 + Math.floor(i / 3) * 0.4, r = 0.19 + (i % 2) * 0.02;
     b.cyl(mats.felt, r, r, L, { pos: [x, y, 0], rot: [Math.PI / 2, 0, 0], seg: 20, color: cols[i % cols.length], mottle: 0.08 });
     b.cyl(mats.paper, r * 0.3, r * 0.3, L + 0.01, { pos: [x, y, 0], rot: [Math.PI / 2, 0, 0], seg: 10, color: C.paperGrey });
-    
+    // ：
     b.torus(mats.thread, r * 0.62, 0.006, { pos: [x, y, L / 2 + 0.002], seg: 20, tube: 5, color: 0x2a2422 });
     b.torus(mats.thread, r * 0.85, 0.006, { pos: [x, y, L / 2 + 0.002], seg: 20, tube: 5, color: 0x2a2422 });
     b.torus(mats.thread, r * 0.62, 0.006, { pos: [x, y, -L / 2 - 0.002], seg: 20, tube: 5, color: 0x2a2422 });
@@ -196,7 +196,7 @@ export function feltRolls(ctx, o = {}) {
 
 export function crate(ctx, o = {}) {
   const { mats } = ctx; const b = new Builder(mats, 24); const w = o.w ?? 0.8, h = o.h ?? 0.6, d = o.d ?? 0.6; const t = 0.022;
-  
+  // 
   const nb = Math.max(2, Math.round(h / 0.14));
   for (let i = 0; i < nb; i++) {
     const y = -h / 2 + (i + 0.5) * (h / nb); const k = 0.85 + ((i * 37) % 10) / 40;
@@ -205,7 +205,7 @@ export function crate(ctx, o = {}) {
   }
   b.box(mats.wood, w - 0.02, t, d - 0.02, { pos: [0, h / 2 - t / 2, 0], grain: 'x', color: C.woodLight, r: 0.005 });
   b.box(mats.wood, w - 0.02, t, d - 0.02, { pos: [0, -h / 2 + t / 2, 0], grain: 'x', color: C.woodMid, r: 0.005 });
-  
+  //  + 
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
     b.box(mats.wood, 0.05, h + 0.01, 0.05, { pos: [sx * (w / 2 - 0.012), 0, sz * (d / 2 - 0.012)], grain: 'y', color: C.woodDark, r: 0.008 });
     b.box(mats.brass, 0.07, 0.05, 0.07, { pos: [sx * (w / 2 - 0.012), h / 2 - 0.02, sz * (d / 2 - 0.012)], r: 0.01 });
@@ -227,32 +227,32 @@ export function sandbag(ctx, o = {}) {
   return gr;
 }
 
-
+// ： +  +  +  + 
 export function loom(ctx, o = {}) {
   const { mats } = ctx; const b = new Builder(mats, 26); const W = o.w ?? 1.6, H = 1.7, D = 1.2;
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box(mats.wood, 0.08, H, 0.08, { pos: [sx * W / 2, H / 2, sz * D / 2], grain: 'y', color: C.woodMid, r: 0.012 });
   for (const sz of [-1, 1]) { b.box(mats.wood, W + 0.16, 0.08, 0.08, { pos: [0, H - 0.04, sz * D / 2], grain: 'x', color: C.woodDark }); b.box(mats.wood, W + 0.1, 0.07, 0.07, { pos: [0, 0.35, sz * D / 2], grain: 'x', color: C.woodDark }); }
   for (const sx of [-1, 1]) { b.box(mats.wood, 0.07, 0.08, D, { pos: [sx * W / 2, H - 0.04, 0], grain: 'z', color: C.woodDark }); b.box(mats.wood, 0.06, 0.06, D, { pos: [sx * W / 2, 0.35, 0], grain: 'z', color: C.woodDark }); }
-  
+  // （）（）
   b.cyl(mats.wood, 0.06, 0.06, W - 0.1, { pos: [0, 0.95, -D / 2 + 0.1], rot: [0, 0, Math.PI / 2], seg: 12, color: C.woodLight });
   b.cyl(mats.felt, 0.075, 0.075, W - 0.3, { pos: [0, 0.95, -D / 2 + 0.1], rot: [0, 0, Math.PI / 2], seg: 14, color: o.cloth ?? C.feltRed });
   b.cyl(mats.wood, 0.045, 0.045, W - 0.1, { pos: [0, 0.8, D / 2 - 0.1], rot: [0, 0, Math.PI / 2], seg: 12, color: C.woodLight });
   b.cyl(mats.thread, 0.07, 0.07, W - 0.26, { pos: [0, 0.8, D / 2 - 0.1], rot: [0, 0, Math.PI / 2], seg: 14, color: C.thread });
-  
+  // ：
   const n = 34; for (let i = 0; i < n; i++) { const x = -W / 2 + 0.14 + i * ((W - 0.28) / (n - 1)); b.rod(mats.thread, [x, 0.8, D / 2 - 0.1], [x, i % 2 ? 1.22 : 1.06, 0], 0.0035, { seg: 4, color: C.thread }); b.rod(mats.thread, [x, i % 2 ? 1.22 : 1.06, 0], [x, 0.95, -D / 2 + 0.1], 0.0035, { seg: 4, color: C.thread }); }
-  
+  // 
   b.box(mats.wood, W - 0.2, 0.05, 0.03, { pos: [0, 1.14, 0], grain: 'x', color: C.woodLight });
   b.box(mats.brass, W - 0.24, 0.16, 0.012, { pos: [0, 1.02, -0.12], r: 0.004 });
   for (const sx of [-1, 1]) b.rod(mats.thread, [sx * (W / 2 - 0.12), 1.14, 0], [sx * (W / 2 - 0.12), H - 0.08, 0], 0.008, { seg: 5, color: 0x2a2422 });
-  
+  // 
   for (const sx of [-0.3, 0.3]) b.box(mats.wood, 0.14, 0.03, 0.5, { pos: [sx, 0.2, 0.1], rot: [0.12, 0, 0], grain: 'z', color: C.woodMid });
-  
+  // 
   b.box(mats.felt, W - 0.3, 0.012, 0.5, { pos: [0, 1.0, -0.35], rot: [-0.12, 0, 0], color: o.cloth ?? C.feltRed, r: 0.004 });
   const g = b.build(); g.userData.cols = [{ c: [0, H / 2, 0], h: [W / 2 + 0.08, H / 2, D / 2 + 0.06], material: 'wood' }];
   return g;
 }
 
-
+// ：（）+  +  + 
 export function sewingMachine(ctx) {
   const { mats } = ctx; const b = new Builder(mats, 27);
   b.box(mats.wood, 0.9, 0.06, 0.42, { pos: [0, 0.03, 0], grain: 'x', color: C.woodMid, r: 0.012 });
@@ -272,7 +272,7 @@ export function sewingMachine(ctx) {
   return g;
 }
 
-
+// 
 export function ladder(ctx, h = 3, w = 0.5) {
   const { mats } = ctx; const b = new Builder(mats, 28);
   for (const sx of [-1, 1]) b.box(mats.wood, 0.05, h, 0.07, { pos: [sx * w / 2, h / 2, 0], grain: 'y', color: C.woodMid, r: 0.01 });
@@ -282,7 +282,7 @@ export function ladder(ctx, h = 3, w = 0.5) {
   return g;
 }
 
-
+// ： + （） {group, ring()}
 export function hangRing(ctx, o = {}) {
   const { mats } = ctx; const drop = o.drop ?? 1.5; const R = o.r ?? 0.16;
   const g = new THREE.Group();
@@ -294,14 +294,14 @@ export function hangRing(ctx, o = {}) {
   const rb = new Builder(mats, 30);
   rb.torus(mats.brass, R, 0.022, { rot: [0, 0, 0], seg: 24, tube: 8 });
   rb.torus(mats.thread, R, 0.028, { rot: [0, 0, 0], seg: 24, tube: 6, color: o.color ?? C.feltRed, scale: [1, 1, 1] });
-  
+  // （）
   const ring = rb.build(); ring.position.y = -drop + R;
   g.add(ring);
   g.userData.ring = ring; g.userData.ringY = -drop + R; g.userData.cols = []; g.userData.lights = [];
   return g;
 }
 
-
+//  / （）
 export function chalkDecal(ctx, text, o = {}) {
   const m = labelMaterial(text, { w: o.w || 512, h: o.h || 256, transparent: true, chalk: true, color: o.color || '#f4efe2', size: o.size || 150, hand: o.hand, rot: 0.02 });
   m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2; m.depthWrite = false;
@@ -310,12 +310,12 @@ export function chalkDecal(ctx, text, o = {}) {
   return mesh;
 }
 
-
+//  / 
 export function sign(ctx, text, o = {}) {
   const m = labelMaterial(text, { w: o.w || 512, h: o.h || 256, bg: o.bg || '#e9dcc0', border: o.border || '#7a2f2a', stitch: o.stitch, size: o.size, color: o.color || '#2a2422', hand: o.hand });
   const w = o.width ?? 0.8, h = w * ((o.h || 256) / (o.w || 512));
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
-  if (o.thick !== 0) { 
+  if (o.thick !== 0) { // 
     const back = new THREE.Mesh(roundedBox(w + 0.04, h + 0.04, 0.016, 0.006, 1), o.tin ? ctx.mats.tin : ctx.mats.felt);
     back.position.z = -0.01; back.castShadow = false; mesh.add(back);
   }

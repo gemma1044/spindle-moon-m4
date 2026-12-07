@@ -1,5 +1,5 @@
-
-
+// ：（），
+// ；，
 import * as THREE from 'three';
 import { LAYER } from '../config.js';
 import { damp, noise1, clamp } from '../core/util.js';
@@ -31,7 +31,7 @@ export class Lighting {
     this.earthLight = new THREE.DirectionalLight(0x86a8ff, 0.8);
     this.earthLight.position.set(1, 0.25, -0.2).multiplyScalar(50); s.add(this.earthLight);
     this._applyFocus(true);
-    
+    // 
     for (const def of this.ctx.lights) {
       const l = new THREE.PointLight(def.color, 0, def.distance ?? 9, 2);
       l.position.copy(def.pos); l.layers.set(def.layer ?? LAYER.WORKSHOP); l.userData.def = def;
@@ -63,11 +63,11 @@ export class Lighting {
     if (snap) { this.hemi.color.set(z.hemi[0]); this.hemi.groundColor.set(z.hemi[1]); this.hemi.intensity = z.hemi[2]; this._applyFocus(true); }
   }
 
-  
+  // （）speed: ；delay: 
   setCircuit(name, on, speed = 3) { const c = this.circuits[name]; if (!c) return; c.on = !!on; c.speed = speed; if (!on) for (const e of c.entries) e.target = 0; else c.t = 0; }
   circuitOn(name) { const c = this.circuits[name]; return !!(c && c.on); }
 
-  
+  // ：
   setBreach(k) { this.breach = k; }
 
   update(dt, t) {
@@ -80,7 +80,7 @@ export class Lighting {
     this.hemi.groundColor.lerp(new THREE.Color(z.hemi[1]), 1 - Math.exp(-3 * dt));
     this.hemi.intensity = damp(this.hemi.intensity, z.hemi[2], 3, dt);
     this._applyFocus();
-    
+    // 
     for (const c of Object.values(this.circuits)) {
       if (!c.on) continue; c.t += dt;
       for (const e of c.entries) if (c.t >= e.delay) e.target = 1;
@@ -92,7 +92,7 @@ export class Lighting {
       e.light.intensity = e.base * lv;
       if (e.glass) e.glass.emissiveIntensity = e.glassBase * lv + 0.02;
     }
-    
+    // 
     const v = z.view; const k = 1 - Math.exp(-4 * dt);
     this.view.sky.lerp(new THREE.Color(v[0]), k); this.view.ground.lerp(new THREE.Color(v[1]), k);
     this.view.hemi = damp(this.view.hemi, v[2], 4, dt); this.view.key.lerp(new THREE.Color(v[3]), k); this.view.keyI = damp(this.view.keyI, v[4], 4, dt);

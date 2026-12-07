@@ -1,11 +1,11 @@
-
+//  /  / 
 import * as THREE from 'three';
 
 export const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const saturate = (v) => clamp(v, 0, 1);
 export const smoothstep = (a, b, v) => { const t = saturate((v - a) / (b - a)); return t * t * (3 - 2 * t); };
-
+// 
 export const damp = (cur, target, rate, dt) => lerp(cur, target, 1 - Math.exp(-rate * dt));
 export const TAU = Math.PI * 2;
 
@@ -17,7 +17,7 @@ export const ease = {
   outElastic: (t) => (t === 0 || t === 1 ? t : Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * (TAU / 3)) + 1),
 };
 
-
+// 0..1 ：t  [0,1]  -- 
 export const bump = (t, peak = 0.25) => (t <= 0 || t >= 1 ? 0 : t < peak ? ease.out(t / peak) : 1 - ease.inOut((t - peak) / (1 - peak)));
 
 export function mulberry32(seed) {
@@ -34,7 +34,7 @@ export function mulberry32(seed) {
 export const rand = (rng, a = 0, b = 1) => a + (b - a) * rng();
 export const pick = (rng, arr) => arr[Math.floor(rng() * arr.length) % arr.length];
 
-
+// （）
 export function noise1(x, seed = 0) {
   const i = Math.floor(x), f = x - i;
   const h = (n) => { const s = Math.sin((n + seed * 57.13) * 127.1) * 43758.5453; return s - Math.floor(s); };
@@ -44,7 +44,7 @@ export function noise1(x, seed = 0) {
 
 export const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
-
+// （），
 export class Spring {
   constructor(stiffness = 120, damping = 12, value = 0) { this.k = stiffness; this.c = damping; this.x = value; this.v = 0; this.target = value; }
   kick(v) { this.v += v; }

@@ -1,4 +1,4 @@
-
+// ：
 import * as THREE from 'three';
 
 export function place(ctx, prop, x, y, z, ry = 0, o = {}) {
@@ -20,10 +20,10 @@ export function place(ctx, prop, x, y, z, ry = 0, o = {}) {
   return prop;
 }
 
-
+// ：
 export function solid(ctx, x0, y0, z0, x1, y1, z1, material = 'tin', o = {}) {
   return ctx.world.addBox(new THREE.Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), new THREE.Vector3(Math.abs(x1 - x0) / 2, Math.abs(y1 - y0) / 2, Math.abs(z1 - z0) / 2), { material, ...o });
 }
 
-
+// ： Y  + （）
 export function at(x, y, z, ry = 0) { return new THREE.Matrix4().makeRotationY(ry).setPosition(x, y, z); }

@@ -1,4 +1,4 @@
-
+// ： /  /  /  /  /  / 
 import * as THREE from 'three';
 import { CFG } from '../config.js';
 import { clamp, damp } from '../core/util.js';
@@ -14,7 +14,7 @@ export class Player {
     this.frozen = false; this.ads = false;
     this.coyote = 0; this.jumpBuf = 0; this.airJumps = 1; this.airJumpLock = 0;
     this.airTime = 0; this.fallPeak = 0; this.landImpact = 0; this.stepT = 0;
-    this.external = new THREE.Vector3();     
+    this.external = new THREE.Vector3();     //  / （，）
     this.pull = null;                         // { dir:Vector3, accel:number }
     this.sens = 0.0022;
     this.events = [];                          // 'jump' | 'airjump' | 'land' | 'step' | 'fail'
@@ -37,7 +37,7 @@ export class Player {
     return out.set(-Math.sin(this.yaw) * cp, Math.sin(this.pitch), -Math.cos(this.yaw) * cp);
   }
 
-  
+  // inp: { f, s, jump(), jumpHeld, sprint, ads, dx, dy }
   update(dt, inp) {
     this.events.length = 0;
     if (!this.frozen) {
@@ -57,7 +57,7 @@ export class Player {
     if (this.grounded || moving) {
       this.vel.x = damp(this.vel.x, tx, accel, dt); this.vel.z = damp(this.vel.z, tz, accel, dt);
     }
-    
+    // ： +  + 
     this.coyote = this.grounded ? 0.12 : Math.max(0, this.coyote - dt);
     this.jumpBuf = inp.jump ? 0.14 : Math.max(0, this.jumpBuf - dt);
     this.airJumpLock = Math.max(0, this.airJumpLock - dt);
@@ -68,10 +68,10 @@ export class Player {
         this.airJumps--; this.airJumpLock = 0.5; this.jumpBuf = 0; this.vel.y = Math.max(this.vel.y, 0) * 0.3 + CFG.jumpSpeed * 0.82; this.events.push('airjump');
       }
     }
-    
+    // （）：，
     if (!this.grounded) this.vel.y -= CFG.gravity * dt * (this.vel.y > 0 && inp.jumpHeld ? 0.9 : 1);
     this.vel.y = Math.max(this.vel.y, -14);
-    
+    // （）：，
     if (this.pull) {
       const p = this.pull;
       this.vel.x += p.dir.x * p.accel * dt; this.vel.y += p.dir.y * p.accel * dt; this.vel.z += p.dir.z * p.accel * dt;
@@ -79,7 +79,7 @@ export class Player {
       const sp = this.vel.length(); const cap = p.maxSpeed || 9;
       if (sp > cap) this.vel.multiplyScalar(cap / sp);
     }
-    
+    // （）
     if (this.external.lengthSq() > 1e-5) {
       this.vel.x += this.external.x; this.vel.y += this.external.y; this.vel.z += this.external.z;
       this.external.multiplyScalar(Math.exp(-9 * dt)); if (this.external.lengthSq() < 1e-4) this.external.set(0, 0, 0);
@@ -97,9 +97,9 @@ export class Player {
       }
       this.airTime = 0; this.fallPeak = this.pos.y;
     } else { this.airTime += dt; this.fallPeak = Math.max(this.fallPeak, this.pos.y); }
-    
+    // 
     if (this.pos.y < -30) { this.events.push('fail'); }
-    
+    // 
     const hs = Math.hypot(this.vel.x, this.vel.z);
     if (this.grounded && hs > 0.6) { this.stepT += dt * hs; if (this.stepT > 1.5) { this.stepT = 0; this.events.push('step'); } } else if (!this.grounded) this.stepT = 1.2;
     this._shake = damp(this._shake, 0, 8, dt);

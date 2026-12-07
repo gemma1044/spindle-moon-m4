@@ -46,7 +46,7 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
-
+// ；，
 scene.background = new THREE.Color(0x0e1630);
 scene.fog = new THREE.FogExp2(SKY_FOG, 0.0032);
 const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.06, 900);
@@ -236,7 +236,7 @@ window.addEventListener('keydown', (e) => {
 });
 canvas.addEventListener('click', () => { if (mode === 'play' && !input.locked && !NOLOCK) input.requestLock(); });
 
-
+// ---------------------------------------------------------------- 
 let last = performance.now(), time = 0, zone = 'apron', adsK = 0, dip = 0, leakLoop = null, ratchetLoop = null, rumbleLoop = null, lastZone = '';
 
 function updatePlay(dt) {
@@ -308,7 +308,7 @@ function frame(now) {
   if (mode === 'play') updatePlay(dt);
   for (const z of Object.values(zones)) z.update(mode === 'play' ? dt : 0, time);
   lighting.update(dt, time);
-  
+  // 
   adsK = damp(adsK, mode === 'play' && player.ads ? 1 : 0, 12, dt);
   dip = damp(dip, 0, 7, dt);
   const fov = lerp(72, 52, adsK); if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }

@@ -1,14 +1,14 @@
-
+// ： + Pointer Lock（） / Esc 
 export class Input {
   constructor(canvas) {
     this.canvas = canvas;
     this.keys = new Set();
-    this.pressed = new Set();      
+    this.pressed = new Set();      // （ clear）
     this.mouseDX = 0; this.mouseDY = 0;
     this.buttons = [false, false, false];
     this.buttonPressed = [false, false, false];
     this.locked = false;
-    this.enabled = false;          
+    this.enabled = false;          // 
     this._lockCbs = [];
     this._bind();
   }
@@ -31,7 +31,7 @@ export class Input {
     window.addEventListener('mouseup', (e) => { if (e.button < 3) this.buttons[e.button] = false; });
     window.addEventListener('mousemove', (e) => {
       if (!this.locked) return;
-      
+      // ，
       const dx = e.movementX || 0, dy = e.movementY || 0;
       if (Math.abs(dx) > 400 || Math.abs(dy) > 400) return;
       this.mouseDX += dx; this.mouseDY += dy;
@@ -49,7 +49,7 @@ export class Input {
 
   requestLock() {
     if (!this.canvas.requestPointerLock) return;
-    try { const p = this.canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) {  }
+    try { const p = this.canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) { /*  */ }
   }
   releaseLock() { if (document.pointerLockElement === this.canvas && document.exitPointerLock) document.exitPointerLock(); }
 
@@ -58,7 +58,7 @@ export class Input {
   mouseDown(b) { return this.buttons[b]; }
   consumeMouse(b) { if (this.buttonPressed[b]) { this.buttonPressed[b] = false; return true; } return false; }
 
-  
+  // 
   endFrame() { this.pressed.clear(); this.buttonPressed[0] = this.buttonPressed[1] = this.buttonPressed[2] = false; this.mouseDX = 0; this.mouseDY = 0; }
   clear() { this.keys.clear(); this.pressed.clear(); this.buttons[0] = this.buttons[1] = this.buttons[2] = false; this.buttonPressed[0] = this.buttonPressed[1] = this.buttonPressed[2] = false; this.mouseDX = 0; this.mouseDY = 0; }
 }

@@ -1,4 +1,4 @@
-
+// ： → ； /  /  → ； → 
 import * as THREE from 'three';
 import { clamp } from '../core/util.js';
 
@@ -21,7 +21,7 @@ export class Tether {
   get zip() { return this.active && this.reeling && this.kind === 'ring'; }
   get available() { return this.weapon.threadMax - this.used; }
 
-  
+  // 
   fire(origin, dir, muzzle) {
     this.anchor.copy(muzzle);
     if (this.active) { this.release(true); return false; }
@@ -81,9 +81,9 @@ export class Tether {
         if (this.active && this.audio) { this._loop = this._loop || this.audio.loop('reel', { gain: 0 }); this._loop.setGain(0.25 + this.tension * 0.3); this._loop.setPitch(0.8 + this.tension * 0.5); }
       } else if (this._loop) { this._loop.stop(); this._loop = null; }
       if (this.active && dist > this.weapon.threadMax - 0.5) { this.audio?.play('snap', { gain: 0.9 }); this.release(); }
-      if (this.active && this.kind === 'cart' && u.cart.def.blocker === undefined) {  }
+      if (this.active && this.kind === 'cart' && u.cart.def.blocker === undefined) { /*  */ }
     } else {
-      this.used = Math.max(0, this.used - dt * 26);   
+      this.used = Math.max(0, this.used - dt * 26);   // 
       if (this._loop) { this._loop.stop(); this._loop = null; }
       if (this.missT > 0) { this.missT -= dt; this.point.y -= dt * 3; }
     }

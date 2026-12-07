@@ -1,10 +1,10 @@
-
+// ： + （）
 import * as THREE from 'three';
 import { roundedBox, C } from './kit.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
 
-
+// pts: Vector3[]（）o: { gauge, every, sleepers }
 export function rails(b, mats, pts, o = {}) {
   const gauge = o.gauge ?? 0.42; const every = o.every ?? 0.7;
   const d = new THREE.Vector3(), side = new THREE.Vector3(), p = new THREE.Vector3();
@@ -22,7 +22,7 @@ export function rails(b, mats, pts, o = {}) {
     for (let k = 0; k < n; k++) {
       p.lerpVectors(a, c, (k + 0.5) / n);
       b.add(roundedBox(0.13, 0.05, gauge * 2 + 0.34, 0.01, 1), mats.wood, { pos: [p.x, p.y + 0.01, p.z], rot: [0, ry, 0], color: C.woodDark });
-      
+      // 
       for (const s of [-1, 1]) b.add(new THREE.SphereGeometry(0.016, 5, 3, 0, Math.PI * 2, 0, Math.PI / 2), mats.tin, { pos: [p.x + side.x * gauge * s, p.y + 0.1, p.z + side.z * gauge * s], color: 0xf2f4f6 });
     }
     void pitch;

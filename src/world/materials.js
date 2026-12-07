@@ -1,9 +1,9 @@
-
-
+//  PBR ： CanvasTexture （ sRGB /  / ）
+// ：，（vertexColors），
 import * as THREE from 'three';
 import { mulberry32, clamp, lerp } from '../core/util.js';
 
-
+// ---------------------------------------------------------------- 
 function noise(size, cells, rng) {
   const lat = new Float32Array(cells * cells);
   for (let i = 0; i < lat.length; i++) lat[i] = rng();
@@ -28,7 +28,7 @@ function fbm(size, cells, oct, rng, gain = 0.5) {
   for (let i = 0; i < out.length; i++) out[i] /= tot;
   return out;
 }
-
+//  Voronoi： {f1, f2, id}
 function voronoi(size, cells, rng) {
   const px = new Float32Array(cells * cells), py = new Float32Array(cells * cells), pid = new Float32Array(cells * cells);
   for (let i = 0; i < px.length; i++) { px[i] = rng(); py[i] = rng(); pid[i] = rng(); }
@@ -45,7 +45,7 @@ function voronoi(size, cells, rng) {
   }
   return { f1, f2, id };
 }
-
+// ：draw(ctx)  9 （9 ）
 function wrapDraw(size, draw) {
   const cv = document.createElement('canvas'); cv.width = cv.height = size;
   const ctx = cv.getContext('2d', { willReadFrequently: true });
@@ -60,7 +60,7 @@ function redField(cv) {
   return out;
 }
 
-
+// ---------------------------------------------------------------- 
 function canvasOf(size) { const cv = document.createElement('canvas'); cv.width = cv.height = size; return cv; }
 
 function colorTex(size, fn) {
@@ -95,12 +95,12 @@ function finish(set, tile, aniso) {
   return set;
 }
 
-
+// ---------------------------------------------------------------- 
 const S = 512;
 
 function texFelt(rng, aniso) {
   const base = fbm(S, 24, 4, rng), fine = fbm(S, 96, 2, rng);
-  
+  // ：
   const fib = wrapDraw(S, (c) => {
     const r = mulberry32(77);
     for (let i = 0; i < 2600; i++) {
@@ -110,7 +110,7 @@ function texFelt(rng, aniso) {
     }
   });
   const ff = redField(fib);
-  
+  // 
   const pills = wrapDraw(S, (c) => {
     const r = mulberry32(91);
     for (let i = 0; i < 90; i++) { const x = r() * S, y = r() * S, rad = 1.5 + r() * 2.5; const g = c.createRadialGradient(x, y, 0, x, y, rad); g.addColorStop(0, 'rgba(255,255,255,0.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, rad, 0, 7); c.fill(); }
@@ -132,7 +132,7 @@ function texTin(rng, aniso) {
     for (let i = 0; i < 260; i++) { const x = r() * S, y = r() * S, a = (r() - 0.5) * 0.7 + (r() < 0.8 ? 0 : 1.57), l = 12 + r() * 90; c.strokeStyle = `rgba(255,255,255,${0.12 + r() * 0.3})`; c.lineWidth = 0.5 + r() * 0.8; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke(); }
   });
   const sf = redField(scr);
-  
+  // （）
   const dent = wrapDraw(S, (c) => { const r = mulberry32(5); for (let i = 0; i < 46; i++) { const x = r() * S, y = r() * S, rad = 6 + r() * 16; const g = c.createRadialGradient(x, y, 0, x, y, rad); g.addColorStop(0, 'rgba(0,0,0,0.5)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, rad, 0, 7); c.fill(); } });
   const df = redField(dent);
   const h = new Float32Array(S * S);
@@ -147,7 +147,7 @@ function ox(b) { return b > 0.62 ? (b - 0.62) * 1.6 : 0; }
 
 function texBrass(rng, aniso) {
   const N = 256; const brush = noise(N, 4, rng); const fine = fbm(N, 64, 2, rng); const pat = fbm(N, 5, 4, rng);
-  
+  // ： U 
   const br = new Float32Array(N * N);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let s = 0; for (let k = 0; k < 24; k++) s += brush[((y + (k % 3)) % N) * N + ((x * 3 + k * 7) % N)]; br[y * N + x] = s / 24; }
   const h = new Float32Array(N * N); for (let i = 0; i < h.length; i++) h[i] = br[i] * 0.5 + fine[i] * 0.2 - (pat[i] > 0.66 ? (pat[i] - 0.66) * 1.2 : 0);
@@ -188,7 +188,7 @@ function texPaper(rng, aniso) {
   }, 0.8, aniso);
 }
 
-
+// ：（ U ）
 function texCorrugated(aniso) {
   const N = 128; const h = new Float32Array(N * N);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const w = 0.5 + 0.5 * Math.sin((x / N) * Math.PI * 2 * 8); h[y * N + x] = w; }
@@ -221,12 +221,12 @@ function texWax(rng, aniso) {
   }, 0.35, aniso);
 }
 
-
+// ： +  + 
 function texRegolith(rng, aniso) {
   const N = 1024; const base = fbm(N, 6, 6, rng), fine = fbm(N, 128, 2, rng);
   const dim = wrapDraw(N, (c) => {
     const r = mulberry32(404);
-    
+    // ：，（）
     for (let i = 0; i < 300; i++) {
       const x = r() * N, y = r() * N, rad = 3 + Math.pow(r(), 3.4) * 24;
       const g = c.createRadialGradient(x, y, 0, x, y, rad);
@@ -245,7 +245,7 @@ function texRegolith(rng, aniso) {
   }, 5.0, aniso);
 }
 
-
+// ：
 function texPaint(rng, aniso) {
   const N = 512; const chip = fbm(N, 7, 5, rng, 0.6), fine = fbm(N, 96, 2, rng), blot = fbm(N, 3, 3, rng);
   const scr = wrapDraw(N, (c) => { const r = mulberry32(23); for (let i = 0; i < 120; i++) { const x = r() * N, y = r() * N, a = r() * 6.28, l = 10 + r() * 60; c.strokeStyle = `rgba(0,0,0,${0.15 + r() * 0.3})`; c.lineWidth = 0.6 + r(); c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke(); } });
@@ -259,7 +259,7 @@ function texPaint(rng, aniso) {
   }, 0.9, aniso);
 }
 
-
+// 
 function texThread(aniso) {
   const N = 128; const h = new Float32Array(N * N);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const w = Math.abs(Math.sin((y / N) * Math.PI * 2 * 14 + Math.sin((x / N) * Math.PI * 2) * 0.8)); h[y * N + x] = w; }
@@ -270,7 +270,7 @@ function texThread(aniso) {
   }, 0.09, aniso);
 }
 
-
+// ---------------------------------------------------------------- 
 export function createMaterials(renderer) {
   const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const rng = mulberry32(20250228);
@@ -300,15 +300,15 @@ export function createMaterials(renderer) {
     regolith: std(T.regolith, { normalScale: 1.2, env: 0.08 }),
     paint: std(T.paint, { normalScale: 0.8, env: 0.6 }),
     thread: std(T.thread, { normalScale: 1.0, env: 0.2 }),
-    
+    // ：（）
     lampGlass: new THREE.MeshStandardMaterial({ color: 0xfff1cf, emissive: 0xffb65c, emissiveIntensity: 2.2, roughness: 0.25, metalness: 0, vertexColors: true }),
     lampGlassCold: new THREE.MeshStandardMaterial({ color: 0xe8f2ff, emissive: 0x9cc4ff, emissiveIntensity: 1.6, roughness: 0.25, metalness: 0, vertexColors: true }),
     lampOff: new THREE.MeshStandardMaterial({ color: 0x8a8372, emissive: 0x1a1206, emissiveIntensity: 0.3, roughness: 0.3, metalness: 0, vertexColors: true }),
-    
+    // （）
     glass: new THREE.MeshPhysicalMaterial({ color: 0xcfe4ee, roughness: 0.12, metalness: 0, transparent: true, opacity: 0.22, depthWrite: false, envMapIntensity: 1.2 }),
-    
+    // （）
     glow: new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, toneMapped: true }),
-    
+    // （）
     black: new THREE.MeshStandardMaterial({ color: 0x0b0a0c, roughness: 1, metalness: 0, vertexColors: true, envMapIntensity: 0.05 }),
   };
   for (const k of Object.keys(mats)) if (!mats[k].userData.tile) mats[k].userData.tile = 0.5;
@@ -316,11 +316,11 @@ export function createMaterials(renderer) {
   return mats;
 }
 
-
+// ----------------------------------------------------------------  /  / 
 const FONT_HAND = '"Bradley Hand","Segoe Print","Chalkboard SE","Marker Felt","Comic Sans MS","Trebuchet MS",cursive';
 export function setFont(hand) { return hand ? FONT_HAND : 'Georgia,"Times New Roman",serif'; }
 
-
+// （，）
 export function labelTexture(lines, o = {}) {
   const w = o.w || 512, h = o.h || 256;
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const c = cv.getContext('2d');
@@ -349,7 +349,7 @@ export function labelTexture(lines, o = {}) {
   return tex;
 }
 
-
+// （）
 export function labelMaterial(lines, o = {}) {
   const tex = labelTexture(lines, o);
   const m = new THREE.MeshStandardMaterial({ map: tex, roughness: o.rough ?? 0.9, metalness: 0, transparent: !!o.transparent, alphaTest: o.transparent ? 0 : (o.alphaTest ?? 0), side: o.side ?? THREE.FrontSide, envMapIntensity: 0.15 });
