@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPINDLE MOON — a handmade lunar puppet theater</title>
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js",
+    "three/addons/": "./vendor/"
+  }
+}
+</script>
+</head>
+<body>
+
+<!-- render stage -->
+<div id="stage">
+  <canvas id="view" tabindex="0" aria-label="Spindle Moon game view"></canvas>
+  <div id="vignette" aria-hidden="true"></div>
+</div>
+
+<!-- ============ HUD ============ -->
+<div id="hud" class="hidden" aria-live="polite">
+
+  <!-- reticle: needle cross in NEEDLE mode, thread loop in THREAD mode -->
+  <div id="reticle" class="mode-pin" aria-hidden="true">
+    <span class="r-dot"></span>
+    <span class="r-ring"></span>
+    <span class="r-tick r-t"></span><span class="r-tick r-b"></span>
+    <span class="r-tick r-l"></span><span class="r-tick r-r"></span>
+    <span class="r-hit"></span>
+  </div>
+
+  <!-- top-left: objective ticket stub -->
+  <div id="objective" class="ticket">
+    <div class="ticket-stub">ACT <b id="act-no">I</b></div>
+    <div class="ticket-body">
+      <div class="ticket-title" id="objective-title">Reach the Spindle Theater</div>
+      <div class="ticket-sub" id="objective-sub">Follow the chalk arrows on the regolith</div>
+    </div>
+  </div>
+
+  <!-- top-right: mode + ammo -->
+  <div id="weapon" class="tinplate">
+    <div id="mode-switch">
+      <button type="button" class="mode is-on" data-mode="pin" id="mode-pin" tabindex="-1">
+        <span class="mode-glyph glyph-pin"></span>
+        <span class="mode-name">NEEDLE</span>
+      </button>
+      <span class="mode-lever" aria-hidden="true"></span>
+      <button type="button" class="mode is-off" data-mode="thread" id="mode-thread" tabindex="-1">
+        <span class="mode-glyph glyph-thread"></span>
+        <span class="mode-name">THREAD</span>
+      </button>
+    </div>
+    <div id="ammo">
+      <div class="ammo-row" id="ammo-pin-row">
+        <span class="ammo-label">PINS</span>
+        <span class="ammo-pips" id="ammo-pips"></span>
+        <span class="ammo-num"><b id="ammo-num">8</b>/<span id="ammo-max">8</span></span>
+      </div>
+      <div class="ammo-row hidden" id="ammo-thread-row">
+        <span class="ammo-label">THREAD</span>
+        <span class="thread-bar"><i id="thread-fill"></i></span>
+        <span class="ammo-num"><b id="thread-num">30</b>m</span>
+      </div>
+    </div>
+    <div id="reload-hint" class="hidden">Reloading…</div>
+  </div>
+
+  <!-- bottom-center: prompt / hint / subtitle -->
+  <div id="prompt" class="hidden"><kbd>E</kbd><span id="prompt-text">Pull the lever</span></div>
+  <div id="hint" class="hidden"></div>
+  <div id="subtitle" class="hidden"></div>
+
+  <!-- bottom-left: control crib sheet (shown during the tutorial, fades later) -->
+  <div id="keys" class="hidden">
+    <div class="key-row"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Move</span></div>
+    <div class="key-row"><kbd>MOUSE</kbd><span>Look</span></div>
+    <div class="key-row"><kbd>SPACE</kbd><span>Low-gravity jump</span></div>
+    <div class="key-row"><kbd>SHIFT</kbd><span>Sprint</span></div>
+    <div class="key-row"><kbd>LMB</kbd><span>Fire</span></div>
+    <div class="key-row"><kbd>RMB</kbd><span>Aim</span><kbd>Q</kbd><span>Switch NEEDLE / THREAD</span></div>
+    <div class="key-row"><kbd>R</kbd><span>Reload / reel in thread</span></div>
+    <div class="key-row"><kbd>E</kbd><span>Interact</span></div>
+  </div>
+
+  <!-- event progress (appears during the Lantern Roll) -->
+  <div id="event-bar" class="hidden">
+    <span class="event-label">THE LANTERN ROLLS</span>
+    <span class="event-track"><i id="event-fill"></i><b class="sw" style="left:33%"></b><b class="sw" style="left:66%"></b></span>
+  </div>
+
+  <div id="flash" aria-hidden="true"></div>
+  <div id="fade" aria-hidden="true"></div>
+</div>
+
+<!-- ============ LOADING ============ -->
+<section id="screen-loading" class="screen is-on" aria-label="Loading">
+  <div class="loading-box">
+    <div class="loading-moon" aria-hidden="true"><span></span></div>
+    <p class="loading-text">Stitching the world…</p>
+    <div class="loading-bar"><i id="loading-fill"></i></div>
+    <p class="loading-err hidden" id="loading-err"></p>
+  </div>
+</section>
+
+<!-- ============ TITLE ============ -->
+<section id="screen-title" class="screen" aria-label="Title screen">
+  <div class="title-wrap">
+    <div class="ticket-ornament" aria-hidden="true"><span>THE LUNAR PUPPET TROUPE</span><span>·</span><span>SEA OF SILENCE, FAR SIDE</span></div>
+    <h1 class="title">
+      <span class="title-cn">SPINDLE</span>
+      <span class="title-en">MOON</span>
+    </h1>
+    <p class="title-tag">ACT FIVE · THE CURTAIN CALL · BRING YOUR SPINDLE GUN</p>
+    <div class="title-actions">
+      <button type="button" id="btn-start" class="btn btn-primary">ENTER</button>
+      <button type="button" id="btn-howto" class="btn">CONTROLS</button>
+    </div>
+    <div class="howto hidden" id="howto">
+      <ul>
+        <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move &nbsp; <kbd>MOUSE</kbd> Look &nbsp; <kbd>SHIFT</kbd> Sprint &nbsp; <kbd>SPACE</kbd> Low-gravity jump</li>
+        <li><kbd>LMB</kbd> Fire (hold in THREAD mode to reel in) &nbsp; <kbd>RMB</kbd> Aim &nbsp; <kbd>Q</kbd> Switch NEEDLE / THREAD &nbsp; <kbd>R</kbd> Reload / reel in &nbsp; <kbd>E</kbd> Interact &nbsp; <kbd>ESC</kbd> Pause</li>
+        <li>NEEDLE rings bells, cracks wax seals and pops bladders. THREAD hooks a ring and hauls you to it — or drags carts and bladders along.</li>
+      </ul>
+    </div>
+    <p class="title-foot">You are the only one here. Headphones recommended.</p>
+  </div>
+</section>
+
+<!-- ============ PAUSE ============ -->
+<section id="screen-pause" class="screen" aria-label="Paused">
+  <div class="panel">
+    <h2 class="panel-title">INTERMISSION</h2>
+    <p class="panel-sub" id="pause-objective">Now: —</p>
+    <div class="panel-actions">
+      <button type="button" id="btn-resume" class="btn btn-primary">BACK TO THE SHOW</button>
+      <button type="button" id="btn-checkpoint" class="btn">LAST CHECKPOINT</button>
+      <button type="button" id="btn-restart" class="btn">RESTART THE WHOLE SHOW</button>
+      <button type="button" id="btn-quit" class="btn btn-quiet">LEAVE THE THEATER</button>
+    </div>
+    <div class="panel-keys">
+      <span><kbd>WASD</kbd> Move</span><span><kbd>SPACE</kbd> Jump</span><span><kbd>SHIFT</kbd> Sprint</span>
+      <span><kbd>LMB</kbd> Fire</span><span><kbd>RMB</kbd> Aim</span><span><kbd>Q</kbd> Switch mode</span><span><kbd>R</kbd> Reload</span>
+      <span><kbd>E</kbd> Interact</span><span><kbd>ESC</kbd> Pause</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAIL RECOVERY ============ -->
+<section id="screen-fail" class="screen" aria-label="Recovery">
+  <div class="panel panel-fail">
+    <div class="broken-thread" aria-hidden="true"><i></i><i></i></div>
+    <h2 class="panel-title">THE THREAD SNAPPED</h2>
+    <p class="panel-sub" id="fail-reason">You came apart in the long fall.</p>
+    <div class="panel-actions">
+      <button type="button" id="btn-retry" class="btn btn-primary">PICK UP AT THE LAST CHECKPOINT</button>
+      <button type="button" id="btn-fail-restart" class="btn">RESTART THE WHOLE SHOW</button>
+    </div>
+    <p class="panel-foot">Nothing you already fixed is lost.</p>
+  </div>
+</section>
+
+<!-- ============ ENDING ============ -->
+<section id="screen-ending" class="screen" aria-label="Ending">
+  <div class="panel panel-ending">
+    <div class="ticket-ornament" aria-hidden="true"><span>THE SPINDLE THEATER</span><span>·</span><span>FINAL HOUSE</span></div>
+    <h2 class="panel-title ending-title">CURTAIN CALL</h2>
+    <p class="ending-line">The curtain falls. The theater played its last act for an audience of one.</p>
+    <dl class="ending-stats">
+      <div><dt>Time</dt><dd id="stat-time">—</dd></div>
+      <div><dt>Pins fired</dt><dd id="stat-pins">—</dd></div>
+      <div><dt>Snapped threads</dt><dd id="stat-fails">—</dd></div>
+      <div><dt>Hidden prop room</dt><dd id="stat-secret">—</dd></div>
+    </dl>
+    <div class="panel-actions">
+      <button type="button" id="btn-again" class="btn btn-primary">PLAY IT AGAIN</button>
+      <button type="button" id="btn-walk" class="btn">STAY AND WANDER</button>
+      <button type="button" id="btn-ending-quit" class="btn btn-quiet">BACK TO TITLE</button>
+    </div>
+  </div>
+</section>
+
+<!-- click-to-resume veil -->
+<div id="resume-veil" class="hidden"><span>Click to go on</span></div>
+
+<noscript><p style="color:#f3e6c8;padding:2em;font-family:serif">This game needs JavaScript and WebGL.</p></noscript>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
